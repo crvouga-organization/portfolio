@@ -204,7 +204,7 @@ export const PROJECTS: readonly Project[] = [
     title: "normalizer.app",
     setting: "side",
     deployment: { t: "not-deployed-anymore" },
-    code: { t: "public", url: "https://github.com/crvouga/normalizer.app.git" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/normalizer.app.git" },
     description:
       "A web application that automates data normalization workflows, transforming tabular data (Excel, CSV) between schemas without manual Excel manipulation or custom Python scripts. Streamlines data processing for teams handling diverse data formats.",
     imageAlt: IMAGE_ALT,
@@ -237,7 +237,7 @@ export const PROJECTS: readonly Project[] = [
     title: "moviefinder.app (Rust)",
     setting: "side",
     deployment: { t: "public", url: "https://moviefinder-app-rust.chrisvouga.dev" },
-    code: { t: "public", url: "https://github.com/crvouga/moviefinder.app-rust" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/moviefinder.app-rust" },
     description:
       "Rust implementation of the moviefinder.app movie discovery platform.",
     imageAlt: IMAGE_ALT,
@@ -250,7 +250,7 @@ export const PROJECTS: readonly Project[] = [
     title: "headless-combobox",
     setting: "side",
     deployment: { t: "public", url: "https://svelte-headlesscombobox.chrisvouga.dev" },
-    code: { t: "public", url: "https://github.com/crvouga/headless-combobox" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/headless-combobox" },
     description:
       "A production-ready, headless TypeScript combobox library that's framework-agnostic, zero-dependency, and fully accessible. Enables developers to build custom combobox components in any UI framework while maintaining WCAG compliance and flexibility.",
     imageAlt: IMAGE_ALT,
@@ -263,7 +263,7 @@ export const PROJECTS: readonly Project[] = [
     title: "headless-combobox docs",
     setting: "side",
     deployment: { t: "public", url: "https://headlesscombobox.chrisvouga.dev" },
-    code: { t: "public", url: "https://github.com/crvouga/headless-combobox" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/headless-combobox" },
     description:
       "Documentation site for the headless-combobox library.",
     imageAlt: IMAGE_ALT,
@@ -276,7 +276,7 @@ export const PROJECTS: readonly Project[] = [
     title: "Fullstack Todo App",
     setting: "side",
     deployment: { t: "public", url: "https://todo.chrisvouga.dev" },
-    code: { t: "public", url: "https://github.com/crvouga/todo-v1" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/todo-v1" },
     description:
       "Full-stack task management application with user authentication and real-time synchronization. Demonstrates end-to-end development capabilities from database design to responsive UI implementation.",
     imageAlt: IMAGE_ALT,
@@ -289,7 +289,7 @@ export const PROJECTS: readonly Project[] = [
     title: "Image service",
     setting: "side",
     deployment: { t: "public", url: "https://imageservice.chrisvouga.dev" },
-    code: { t: "public", url: "https://github.com/crvouga/imageresizerservice.com" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/image-service" },
     description:
       "Image optimization service built with Go, designed for zero-configuration self-hosting and long-term maintainability. Enables web applications to efficiently serve optimized images without external dependencies.",
     imageAlt: IMAGE_ALT,
@@ -302,7 +302,7 @@ export const PROJECTS: readonly Project[] = [
     title: "LLM Proxy",
     setting: "side",
     deployment: { t: "public", url: "https://llm-proxy.chrisvouga.dev" },
-    code: { t: "public", url: "https://github.com/crvouga/llm-server" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/llm-server" },
     description:
       "Self-hosted OpenAI-compatible HTTP proxy that routes requests to configurable upstream APIs, supports custom auth headers (API keys and bearer tokens), and logs traffic to Postgres for analysis, health checks, and cost visibility.",
     imageAlt: IMAGE_ALT,
@@ -319,7 +319,7 @@ export const PROJECTS: readonly Project[] = [
     title: "Connect Four: AI & Multiplayer",
     setting: "side",
     deployment: { t: "public", url: "https://connectfour.chrisvouga.dev/" },
-    code: { t: "public", url: "https://github.com/crvouga/connect-four" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/connect-four" },
     description:
       "Real-time multiplayer Connect Four game with WebSocket-based synchronization. Features smooth animations, responsive design, and seamless online gameplay for multiple concurrent users.",
     imageAlt: IMAGE_ALT,
@@ -362,7 +362,7 @@ export const PROJECTS: readonly Project[] = [
     title: "Screenshots as a Service",
     setting: "side",
     deployment: { t: "not-deployed-anymore" },
-    code: { t: "public", url: "https://github.com/crvouga/screenshot-service" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/screenshot-service" },
     description:
       "Software-as-a-Service platform enabling developers to programmatically generate high-quality screenshots of web pages. Provides reliable, scalable screenshot generation with customizable options. Powers the screenshot generation for this portfolio.",
     imageAlt: IMAGE_ALT,
@@ -396,7 +396,7 @@ export const PROJECTS: readonly Project[] = [
     title: "LTI compatible quiz maker",
     setting: "side",
     deployment: { t: "not-deployed-anymore" },
-    code: { t: "public", url: "https://github.com/crvouga/quiz-maker" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/quiz-maker" },
     description:
       "LTI-compatible quiz creation platform that integrates seamlessly with Learning Management Systems. Enables instructors to build custom quizzes and assessments while providing students with a native LMS experience.",
     imageAlt: IMAGE_ALT,
@@ -427,7 +427,7 @@ export const PROJECTS: readonly Project[] = [
     title: "Anime Blog",
     setting: "side",
     deployment: { t: "public", url: "https://anime.chrisvouga.dev/" },
-    code: { t: "public", url: "https://github.com/crvouga/anime" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/anime" },
     description:
       "Modern JAMstack blog built with Vue and Gridsome, featuring a headless CMS integration for content management. Demonstrates static site generation and performance optimization techniques.",
     imageAlt: IMAGE_ALT,
@@ -440,7 +440,7 @@ export const PROJECTS: readonly Project[] = [
     title: "Smooth Snake Game",
     setting: "side",
     deployment: { t: "public", url: "https://snake.chrisvouga.dev/" },
-    code: { t: "public", url: "https://github.com/crvouga/snake" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/snake" },
     description:
       "Classic Snake game implemented using functional programming principles, featuring smooth animations and responsive controls. Showcases clean code architecture and modern React patterns.",
     imageAlt: IMAGE_ALT,
@@ -457,7 +457,7 @@ export const PROJECTS: readonly Project[] = [
     title: "Match Three",
     setting: "side",
     deployment: { t: "public", url: "https://matchthree.chrisvouga.dev/" },
-    code: { t: "public", url: "https://github.com/crvouga/match-three" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/match-three" },
     description:
       "Match-three puzzle game inspired by Candy Crush, featuring engaging gameplay mechanics, smooth animations, and responsive design. Demonstrates game development skills and state management expertise.",
     imageAlt: IMAGE_ALT,
@@ -474,7 +474,7 @@ export const PROJECTS: readonly Project[] = [
     title: "moviefinder.app (React)",
     setting: "side",
     deployment: { t: "public", url: "https://moviefinder-app-react.chrisvouga.dev" },
-    code: { t: "public", url: "https://github.com/crvouga/moviefinder.app-react" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/moviefinder.app-react" },
     description:
       "React implementation of the moviefinder.app movie discovery platform.",
     imageAlt: IMAGE_ALT,
@@ -487,7 +487,7 @@ export const PROJECTS: readonly Project[] = [
     title: "moviefinder.app (ClojureScript)",
     setting: "side",
     deployment: { t: "public", url: "https://moviefinder-app-clojurescript.chrisvouga.dev" },
-    code: { t: "public", url: "https://github.com/crvouga/moviefinder.app-clojurescript" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/moviefinder.app-clojurescript" },
     description:
       "ClojureScript implementation of the moviefinder.app movie discovery platform.",
     imageAlt: IMAGE_ALT,
@@ -500,7 +500,7 @@ export const PROJECTS: readonly Project[] = [
     title: "Simon Says",
     setting: "side",
     deployment: { t: "public", url: "https://simonsays.chrisvouga.dev/" },
-    code: { t: "public", url: "https://github.com/crvouga/simon-says" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/simon-says" },
     description:
       "Interactive implementation of the classic Simon Says memory game, featuring visual and audio feedback, progressive difficulty, and polished user interface design.",
     imageAlt: IMAGE_ALT,
@@ -516,7 +516,7 @@ export const PROJECTS: readonly Project[] = [
     title: "Cheese",
     setting: "side",
     deployment: { t: "not-deployed-anymore" },
-    code: { t: "public", url: "https://github.com/crvouga/cheese" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/cheese" },
     description:
       "Web application for generating customizable event identification cards with client-side image manipulation. Explores advanced browser APIs for image processing and demonstrates creative problem-solving in web development.",
     imageAlt: IMAGE_ALT,
@@ -532,7 +532,7 @@ export const PROJECTS: readonly Project[] = [
     title: "Pickflix",
     setting: "side",
     deployment: { t: "not-deployed-anymore" },
-    code: { t: "public", url: "https://github.com/crvouga/pickflix-v1" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/pickflix-v1" },
     description:
       "Social movie discovery platform enabling users to watch trailers, write reviews, and collaborate on movie lists with friends. Features real-time updates and a comprehensive movie database integration.",
     imageAlt: IMAGE_ALT,
@@ -551,7 +551,7 @@ export const PROJECTS: readonly Project[] = [
     title: "moviefinder.app (Go)",
     setting: "side",
     deployment: { t: "not-deployed-anymore" },
-    code: { t: "public", url: "https://github.com/crvouga/moviefinder.app-go" },
+    code: { t: "public", url: "https://github.com/crvouga-organization/moviefinder.app-go" },
     description:
       "Go implementation of the moviefinder.app movie discovery platform.",
     imageAlt: IMAGE_ALT,
