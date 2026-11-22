@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: crvouga-organization/personal/.github/workflows/reusable-publish-image.yml@main
+    uses: crvouga/personal/.github/workflows/reusable-publish-image.yml@main
     secrets:
       DEPLOY_DISPATCH_TOKEN: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
     with:
