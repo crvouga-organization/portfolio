@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# Build from the repo root: docker build -f packages/portfolio/Dockerfile .
+# Build from the repo root: docker build -t portfolio-app .
 # Debian, not Alpine: the build renders the resume PDF with Playwright's
 # Chromium (src/resume.ts), which ships glibc-only.
 FROM node:22-bookworm-slim AS dependencies
@@ -11,33 +11,20 @@ COPY --from=oven/bun:1.4.4 /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 ARG TARGETARCH
 
-COPY package.json bun.lock tsconfig.strict.json ./
-COPY packages/portfolio/package.json ./packages/portfolio/
-COPY packages/assert/package.json ./packages/assert/
-COPY packages/admin-ui/package.json ./packages/admin-ui/
-COPY packages/auth-relay/package.json ./packages/auth-relay/
-COPY packages/personal-cli/package.json ./packages/personal-cli/
-COPY packages/infra/package.json ./packages/infra/
-COPY packages/logger/package.json ./packages/logger/
-COPY packages/openrouter/package.json ./packages/openrouter/
-COPY packages/secret-store/package.json ./packages/secret-store/
-COPY packages/secret-string/package.json ./packages/secret-string/
-COPY packages/vault/package.json ./packages/vault/
-COPY packages/workstation/package.json ./packages/workstation/
-COPY packages/password-manager/package.json ./packages/password-manager/
-COPY packages/zoomies/package.json ./packages/zoomies/
+COPY package.json bun.lock ./
+COPY tsconfig.json ./
 
-RUN --mount=type=cache,id=bun-1.4.4-${TARGETARCH},target=/root/.bun/install/cache bun install --frozen-lockfile --filter @pkgs/portfolio
+RUN --mount=type=cache,id=bun-1.4.4-${TARGETARCH},target=/root/.bun/install/cache bun install --frozen-lockfile
 
 # Matches the lockfile's Playwright version, and is cached with it: this layer
 # only rebuilds when dependencies change, not when content does.
-RUN cd packages/portfolio \
-  && node node_modules/playwright/cli.js install --with-deps --only-shell chromium
+RUN node node_modules/playwright/cli.js install --with-deps --only-shell chromium
 
 FROM dependencies AS build
-COPY packages/portfolio ./packages/portfolio
 
-WORKDIR /app/packages/portfolio
+WORKDIR /app
+
+COPY . .
 
 RUN bun run build
 
@@ -51,16 +38,16 @@ RUN test -s .astro/csp-header.conf \
 
 FROM nginx:alpine
 
-LABEL org.opencontainers.image.source=https://github.com/crvouga-organization/personal
+LABEL org.opencontainers.image.source=https://github.com/crvouga-organization/portfolio
 LABEL org.opencontainers.image.description="chrisvouga.dev portfolio static site"
 
 RUN rm /etc/nginx/conf.d/default.conf
-COPY packages/portfolio/nginx.conf /etc/nginx/conf.d/
+COPY nginx.conf /etc/nginx/conf.d/
 # Snippets live outside conf.d, which nginx.conf includes at http level.
-COPY packages/portfolio/nginx/security-headers.conf /etc/nginx/snippets/
-COPY --from=build /app/packages/portfolio/.astro/csp-header.conf /etc/nginx/snippets/
+COPY nginx/security-headers.conf /etc/nginx/snippets/
+COPY --from=build /app/.astro/csp-header.conf /etc/nginx/snippets/
 
-COPY --from=build /app/packages/portfolio/dist /usr/share/nginx/html
+COPY --from=build /app/dist /usr/share/nginx/html
 
 # Fail the image build, not the container start, on a bad config.
 RUN nginx -t

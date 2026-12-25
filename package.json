@@ -1,27 +1,37 @@
 {
-  "name": "@pkgs/portfolio",
+  "name": "portfolio",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "astro build",
-    "dev": "bun ../../scripts/dev-server.ts portfolio 4321 astro dev --ignore-lock --port {port}",
+    "dev": "astro dev --port 4321",
     "health-check-urls": "bun run scripts/health-check-urls.ts",
     "lint": "astro sync && eslint . --max-warnings 0",
-    "preview": "docker build -f packages/portfolio/Dockerfile -t portfolio-app .. && docker run --rm -p 8080:80 portfolio-app",
+    "preview": "docker build -t portfolio-app . && docker run --rm -p 8080:80 portfolio-app",
     "tc": "astro check",
     "test": "bun test src scripts",
     "test:docker": "bun test test/server.test.ts",
-    "test:site": "bun test test/site.test.ts"
+    "test:site": "bun test test/site.test.ts",
+    "check": "bun run tc && bun run lint && bun run test && bun run build && bun run test:site"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@types/bun": "catalog:",
+    "@types/bun": "^1.4.5",
+    "@typescript-eslint/eslint-plugin": "8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
     "astro": "^7.4.13",
+    "eslint": "^10.16.0",
+    "eslint-plugin-no-only-tests": "^3.4.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "pdf-lib": "^1.17.1",
     "playwright": "^1.65.1",
-    "prettier": "catalog:",
-    "typescript": "catalog:",
+    "prettier": "^3.10.1",
+    "typescript": "~5.9.2",
     "zod": "4.6.7"
+  },
+  "packageManager": "bun@1.4.4",
+  "engines": {
+    "node": ">=22"
   }
 }

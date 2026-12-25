@@ -1,0 +1,72 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' &&
+    github.head_ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    shell: bash
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Format check
+        run: bunx prettier --check .
+      - name: Typecheck
+        run: bun run tc
+      - name: Lint
+        run: bun run lint
+      - name: Test
+        run: bun run test
+      - name: Build
+        run: bun run build
+      - name: Site tests
+        run: bun run test:site
+      - name: Docker tests
+        run: bun run test:docker
+      - name: External link check
+        run: bun run health-check-urls
+
+  llms:
+    name: Check llms guides
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The generator resolves its root from its own location and writes
+      # packages/portfolio/public, so personal is checked out at the
+      # workspace root (sparse) and this repo nested inside it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: crvouga-organization/personal
+          ref: main
+          sparse-checkout: |
+            scripts
+            packages/infra
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: packages/portfolio
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - name: Check generated guides match the platform inventory
+        run: bun scripts/llms-txt.ts --check

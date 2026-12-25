@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/crvouga-organization/personal/main/packages/infra/app/hosting.schema.json",
+  "services": {
+    "portfolio": {
+      "build": {
+        "dockerfile": "./Dockerfile",
+        "context": "."
+      },
+      "hostname": "www.chrisvouga.dev",
+      "port": 80,
+      "env": {
+        "PORT": "80"
+      },
+      "health_check": true,
+      "health_path": "/",
+      "observability": false
+    }
+  }
+}

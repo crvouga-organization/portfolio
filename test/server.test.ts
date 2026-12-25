@@ -11,7 +11,6 @@ const writeLine = (line: string): void => {
 const execAsync = promisify(exec);
 
 const PACKAGE_DIR = join(import.meta.dir, '..');
-const REPO_ROOT = join(PACKAGE_DIR, '..', '..');
 
 const IMAGE_NAME = 'portfolio-app-test';
 const CONTAINER_NAME = 'portfolio-app-test-container';
@@ -243,8 +242,8 @@ test('Docker container serves the site on port 80', async () => {
     // Docker resolves `-f` relative to the cwd, so the build runs from the
     // repo root with `.` as the context.
     await runCommand(
-      `docker build -f packages/portfolio/Dockerfile -t ${IMAGE_NAME} .`,
-      REPO_ROOT
+      `docker build -f Dockerfile -t ${IMAGE_NAME} .`,
+      PACKAGE_DIR
     );
     writeLine('Starting container...');
     await runCommand(
