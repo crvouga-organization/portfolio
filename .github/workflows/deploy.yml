@@ -12,3 +12,37 @@ concurrency:
 jobs:
   deploy:
     uses: crvouga-organization/personal/.github/workflows/app.yml@main
+  smoke:
+    name: Verify public site
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check production routing, headers and published guides
+        run: |
+          set -euo pipefail
+          site="https://$(jq -er .services.portfolio.hostname hosting.json)"
+          verify() {
+            curl -fsS --max-time 15 -D headers -o homepage "$site/" &&
+            grep -qi '^content-security-policy:' headers &&
+            grep -qi '^strict-transport-security:' headers &&
+            grep -q '/chris-vouga-resume.pdf' homepage &&
+            curl -fsS --max-time 15 -D headers -o /dev/null "$site/projects" &&
+            grep -Eqi '^location: /projects/[[:space:]]*$' headers &&
+            curl -fsS --max-time 15 "$site/llms-local.txt" | cmp - public/llms-local.txt &&
+            curl -fsS --max-time 15 "$site/llms-cloud.txt" | cmp - public/llms-cloud.txt
+          }
+          # The previous container may still answer while Railway rolls out.
+          for attempt in {1..24}; do
+            if verify; then exit 0; fi
+            echo "Waiting for the updated site ($attempt/24)"
+            sleep 10
+          done
+          echo "::error::The production hostname did not serve the expected portfolio."
+          exit 1

@@ -251,12 +251,16 @@ test('Docker container serves the site on port 80', async () => {
     );
     await waitForContainer();
 
-    const response = await fetch(TEST_URL);
+    const headers = { Host: 'www.chrisvouga.dev' };
+    const response = await fetch(TEST_URL, { headers });
+    expectSecurityHeaders(response, 'public hostname');
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type') ?? '').toContain('text/html');
     expect(await response.text()).toContain('Chris Vouga');
 
-    const missing = await fetch(`${TEST_URL}/definitely-not-a-page`);
+    const missing = await fetch(`${TEST_URL}/definitely-not-a-page`, {
+      headers,
+    });
     expect(missing.status).toBe(404);
     expect(await missing.text()).toContain('That page does not exist.');
 
@@ -268,14 +272,20 @@ test('Docker container serves the site on port 80', async () => {
       ['/a/x/', '/'],
       ['/roles/', '/'],
     ] as const) {
-      const moved = await fetch(`${TEST_URL}${old}`, { redirect: 'manual' });
+      const moved = await fetch(`${TEST_URL}${old}`, {
+        headers,
+        redirect: 'manual',
+      });
       expect({ old, status: moved.status }).toEqual({ old, status: 301 });
       expect(moved.headers.get('location')).toBe(to);
     }
     const all = await fetch(`${TEST_URL}/projects/`);
     expect(all.status).toBe(200);
     expect(await all.text()).toContain('All projects');
-    const bare = await fetch(`${TEST_URL}/projects`, { redirect: 'manual' });
+    const bare = await fetch(`${TEST_URL}/projects`, {
+      headers,
+      redirect: 'manual',
+    });
     expect(bare.headers.get('location')).toBe('/projects/');
 
     const infra = await fetch(`${TEST_URL}/llms-infra.txt`);

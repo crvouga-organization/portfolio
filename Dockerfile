@@ -41,8 +41,9 @@ FROM nginx:alpine
 LABEL org.opencontainers.image.source=https://github.com/crvouga-organization/portfolio
 LABEL org.opencontainers.image.description="chrisvouga.dev portfolio static site"
 
-RUN rm /etc/nginx/conf.d/default.conf
-COPY nginx.conf /etc/nginx/conf.d/
+# Replace the stock virtual host in place. A runtime that restores deleted
+# base-layer files would otherwise serve the stock site for production hosts.
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 # Snippets live outside conf.d, which nginx.conf includes at http level.
 COPY nginx/security-headers.conf /etc/nginx/snippets/
 COPY --from=build /app/.astro/csp-header.conf /etc/nginx/snippets/
