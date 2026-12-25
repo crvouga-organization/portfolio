@@ -10,8 +10,7 @@ export const IDENTITY = {
   email: 'crvouga@gmail.com',
   phone: '4802098698',
   siteUrl: 'https://www.chrisvouga.dev',
-  siteSourceUrl:
-    'https://github.com/crvouga/personal/tree/main/packages/portfolio',
+  siteSourceUrl: 'https://github.com/crvouga-organization/portfolio',
   profiles: {
     github: 'https://github.com/crvouga',
     linkedin: 'https://www.linkedin.com/in/chris-vouga',

@@ -27,7 +27,8 @@ const count = (n: number): string => n.toLocaleString('en-US');
 export const GAMEZILLA_SPECS = {
   features: 406,
   scenarios: 2880,
-  source: 'https://github.com/crvouga/gamezilla/tree/main/specs',
+  source:
+    'https://github.com/crvouga-organization/gamezilla/tree/04b586cb8511ed1e7f4a6ab72e9ce38ebd7f19fd/specs',
   asOf: '2026-11-30',
 } as const;
 

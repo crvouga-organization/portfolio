@@ -51,10 +51,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # The generator resolves its root from its own location, so personal
-      # is checked out at the workspace root and this repo nested inside it.
-      # Regenerate the root guides from the personal inventory, then diff
-      # them against the committed snapshots this site serves.
+      # Keep the site outside the platform's packages/* workspace so its
+      # manifest does not change the platform's frozen dependency graph.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -63,7 +61,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          path: packages/portfolio
+          path: site
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.4
@@ -72,6 +70,6 @@ jobs:
       - name: Check committed guides match the platform inventory
         run: |
           bun scripts/llms-txt.ts
-          diff -u llms.txt packages/portfolio/public/llms-infra.txt
-          diff -u llms-local.txt packages/portfolio/public/llms-local.txt
-          diff -u llms-cloud.txt packages/portfolio/public/llms-cloud.txt
+          diff -u llms.txt site/public/llms-infra.txt
+          diff -u llms-local.txt site/public/llms-local.txt
+          diff -u llms-cloud.txt site/public/llms-cloud.txt

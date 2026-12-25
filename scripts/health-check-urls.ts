@@ -5,9 +5,6 @@
  * Usage:
  *   bun run scripts/health-check-urls.ts [--timeout-ms 20000] [--retries 2] [--retry-delay-ms 5000]
  */
-import { lookup } from 'node:dns/promises';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { parseArgs } from 'node:util';
 import * as CONTENT from '../src/content';
 
@@ -37,33 +34,6 @@ const urls = [
   ...new Set(JSON.stringify(CONTENT).match(/https:\/\/[^"\s)]+/g) ?? []),
 ].sort();
 
-/** Hostnames declared in the OpenTofu inventory. */
-const inventory = JSON.parse(
-  await readFile(
-    path.resolve(
-      import.meta.dir,
-      '../../infra/tofu/modules/inventory/inventory.tf.json'
-    ),
-    'utf8'
-  )
-).locals.inventory as { services?: readonly { hostname?: string }[] };
-const declared = new Set(
-  (inventory.services ?? []).flatMap((s) => (s.hostname ? [s.hostname] : []))
-);
-
-/**
- * A service added in the same PR as its portfolio entry has no DNS record
- * until the post-merge deploy, so skip exactly those (declared, no record).
- */
-const pending = async (url: string): Promise<boolean> => {
-  const host = new URL(url).hostname;
-  if (!declared.has(host)) return false;
-  return lookup(host).then(
-    () => false,
-    () => true
-  );
-};
-
 const check = async (url: string): Promise<string | null> => {
   let error = '';
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -85,14 +55,11 @@ const check = async (url: string): Promise<string | null> => {
 };
 
 const results = await Promise.all(
-  urls.map(async (url) => {
-    if (await pending(url)) return { url, error: null, skipped: true };
-    return { url, error: await check(url), skipped: false };
-  })
+  urls.map(async (url) => ({ url, error: await check(url) }))
 );
-for (const { url, error, skipped } of results)
+for (const { url, error } of results)
   process.stdout.write(
-    `${skipped ? '–' : error === null ? '✓' : '✗'} ${url}${error ? ` (${error})` : ''}\n`
+    `${error === null ? '✓' : '✗'} ${url}${error ? ` (${error})` : ''}\n`
   );
 
 const failed = results.filter((r) => r.error !== null);
