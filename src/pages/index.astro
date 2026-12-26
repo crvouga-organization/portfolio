@@ -1,282 +1,344 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import desk from '../assets/homelab/desk.webp';
+import emulates from '../assets/work/emulates.webp';
+import gamezilla from '../assets/work/gamezilla.webp';
+import geviti from '../assets/work/geviti-app.webp';
+import orchard from '../assets/work/orchard.webp';
+import studyHall from '../assets/work/study-hall.webp';
+import triangulator from '../assets/work/triangulator.webp';
 import Base from '../layouts/Base.astro';
 import {
-  AGENTS,
   ALL_PROJECTS_PATH,
   EDUCATION,
+  INTRO,
   JOBS,
   PERSON,
   PROJECTS,
   RESUME_PATH,
+  STACK,
+  VOLUME,
   inlineHtml,
+  stackLine,
+  type Project,
 } from '../content';
+import { BIO } from '../knowledge/bio';
 
-/** Screenshots live in `src/assets` so Astro sizes and fingerprints them. */
-const SCREENSHOTS = import.meta.glob<{ default: ImageMetadata }>(
-  '../assets/*.webp',
-  { eager: true }
-);
-const screenshot = (src: string): ImageMetadata => {
-  const found = SCREENSHOTS[`../assets${src}`];
-  if (found === undefined) throw new Error(`No screenshot in src/assets for ${src}`);
-  return found.default;
+const PICTURES: Readonly<Record<Project['id'], ImageMetadata>> = {
+  'geviti-app': geviti,
+  emulates,
+  gamezilla,
+  triangulator,
+  'study-hall': studyHall,
+  orchard,
 };
+const personal = BIO[1] ?? '';
 ---
 
-<Base>
-  <header>
-    <h1>{PERSON.name}</h1>
-    <p class="title">{PERSON.title} · {PERSON.years} years</p>
-    <p class="pitch">{PERSON.pitch}</p>
-    <p class="muted">{PERSON.location}</p>
-    <nav aria-label="Contact">
-      <a class="primary" href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
-      <a href={RESUME_PATH}>Résumé (PDF)</a>
-      <a href={PERSON.github}>GitHub</a>
-      <a href={PERSON.linkedin}>LinkedIn</a>
-    </nav>
-  </header>
-
-  <section aria-labelledby="experience">
-    <h2 id="experience">Experience</h2>
-    {
-      JOBS.map((job) => (
-        <article>
-          <div class="row">
-            <h3>
-              {job.url ? <a href={job.url}>{job.employer}</a> : job.employer}
-            </h3>
-            <span class="muted">{job.dates}</span>
-          </div>
-          <p class="muted">{job.title}</p>
-          {job.stack && <p class="stack">{job.stack}</p>}
-          <ul>
-            {job.bullets.map((bullet) => (
-              <li set:html={inlineHtml(bullet)} />
-            ))}
-          </ul>
-        </article>
-      ))
-    }
-  </section>
-
-  <section aria-labelledby="projects">
-    <h2 id="projects">Projects</h2>
-    <div class="grid">
-      {
-        PROJECTS.map((project) => (
-          <article class="card">
-            {project.image && (
-              <div class="thumb">
-                <Image
-                  class={`focus-${project.image.focus}`}
-                  src={screenshot(project.image.src)}
-                  alt={project.image.alt}
-                  widths={[700, 1400]}
-                  sizes="(min-width: 700px) 50vw, 100vw"
-                  format="webp"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            )}
-            <div class="card-body">
-              <p class="kind">{project.kind}</p>
-              <h3>{project.name}</h3>
-              <p>{project.description}</p>
-              {project.evidence && (
-                <p class="evidence">
-                  {project.evidence.text} (
-                  <a href={project.evidence.source}>source</a>)
-                </p>
-              )}
-              <p class="links">
-                {project.caseStudy && (
-                  <a href={project.caseStudy}>Case study</a>
-                )}
-                {project.live && <a href={project.live}>Live</a>}
-                {project.code && <a href={project.code}>Code</a>}
-              </p>
-            </div>
-          </article>
-        ))
-      }
+<Base home>
+  <div class="wrap layout">
+    <div class="intro">
+      <div>
+        <h1>{PERSON.name}</h1>
+        <p class="title">Senior full-stack engineer</p>
+        <div class="bio">
+          {INTRO.page.map((text) => <p>{text}</p>)}
+        </div>
+      </div>
+      <nav aria-label="On this page">
+        <a href="#work">Work</a>
+        <a href="#how">How I work</a>
+        <a href="#experience">Experience</a>
+        <a href="#skills">Skills</a>
+      </nav>
+      <div class="reach">
+        <p class="soft">{INTRO.place}</p>
+        <p class="actions">
+          <a class="button" href={`mailto:${PERSON.email}`}>Email me</a>
+          <a class="button quiet" href={RESUME_PATH}>Résumé</a>
+        </p>
+        <p class="links">
+          <a href={PERSON.github}>GitHub</a>
+          <a href={PERSON.linkedin}>LinkedIn</a>
+        </p>
+      </div>
     </div>
-  </section>
 
-  <section aria-labelledby="agents">
-    <h2 id="agents">{AGENTS.title}</h2>
-    <p class="lede">{AGENTS.lede}</p>
-    <ol class="points">
-      {
-        AGENTS.points.map((point) => (
-          <li>
-            <strong>{point.title}</strong> {point.text}{' '}
-            <a href={point.link.href}>{point.link.label}</a>
-          </li>
-        ))
-      }
-    </ol>
-    <p class="case-study">
-      Case study:{' '}
-      <a href={AGENTS.caseStudy.href}>{AGENTS.caseStudy.label}</a>
-    </p>
-    <p class="stack">{AGENTS.tooling}</p>
-  </section>
+    <div class="content">
+      <section id="work" aria-label="Work">
+        {
+          PROJECTS.map((project, index) => (
+            <article class="project">
+              <Picture
+                src={PICTURES[project.id]}
+                formats={['avif', 'webp']}
+                widths={[720, 1100, 1600, 2400]}
+                sizes="(max-width: 900px) 92vw, (max-width: 1400px) 60vw, 840px"
+                quality={82}
+                alt={project.alt}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                fetchpriority={index === 0 ? 'high' : 'auto'}
+              />
+              <div class="heading">
+                <h2>{project.name}</h2>
+                <p class="soft">{project.role}</p>
+              </div>
+              {project.text.map((text) => (
+                <p set:html={inlineHtml(text)} />
+              ))}
+              <p class="foot">
+                <span class="soft">{project.tools}</span>
+                <span class="links">
+                  {project.live && <a href={project.live} aria-label={`Visit ${project.name}`}>Visit</a>}
+                  {project.code && <a href={project.code} aria-label={`Source code of ${project.name}`}>Source</a>}
+                </span>
+              </p>
+            </article>
+          ))
+        }
+        <p><a href={ALL_PROJECTS_PATH}>All projects</a></p>
+      </section>
 
-  <section aria-labelledby="education">
-    <h2 id="education">Education</h2>
-    <p>{EDUCATION}</p>
-  </section>
+      <section id="how" aria-labelledby="how-title">
+        <h2 id="how-title">{VOLUME.title}</h2>
+        {VOLUME.text.map((text) => <p set:html={inlineHtml(text)} />)}
+        <Picture
+          src={desk}
+          formats={['avif', 'webp']}
+          widths={[480, 800, 1200]}
+          sizes="(max-width: 620px) 92vw, 520px"
+          quality={82}
+          alt={VOLUME.alt}
+          loading="lazy"
+          class="desk"
+        />
+      </section>
 
-  <footer>
-    <span>© {new Date().getFullYear()} {PERSON.name}</span>
-    <a href={ALL_PROJECTS_PATH}>All projects</a>
-  </footer>
+      <section id="experience" aria-labelledby="experience-title">
+        <h2 id="experience-title">Experience</h2>
+        <ul class="rows">
+          {
+            JOBS.map((job) => (
+              <li>
+                <p class="soft">{job.dates}</p>
+                <div>
+                  <h3>
+                    {job.url ? <a href={job.url}>{job.employer}</a> : job.employer}
+                  </h3>
+                  <p class="soft">{job.title}</p>
+                  <p>{job.summary}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section id="skills" aria-labelledby="skills-title">
+        <h2 id="skills-title">Skills</h2>
+        <dl class="rows">
+          {
+            STACK.map((group) => (
+              <div>
+                <dt class="soft">{group.label}</dt>
+                <dd>{stackLine(group)}</dd>
+              </div>
+            ))
+          }
+          <div>
+            <dt class="soft">Education</dt>
+            <dd>{EDUCATION}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">Get in touch</h2>
+        <p>
+          I’m looking for a senior full-stack or product engineering role,
+          remote or in Phoenix. I’m a US citizen. The best way to reach me is{' '}
+          <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a>.
+        </p>
+        <p set:html={inlineHtml(personal)} />
+      </section>
+    </div>
+  </div>
 </Base>
 
 <style>
+  .layout {
+    display: grid;
+    gap: 56px clamp(48px, 7vw, 112px);
+  }
+  h1,
   .title {
-    font-size: 18px;
-    margin-top: 4px;
+    font-size: clamp(1.75rem, 2.2vw, 2rem);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
   }
-  .pitch {
-    margin: 16px 0 0;
-    font-size: 18px;
-    line-height: 1.5;
+  .title {
+    color: var(--soft);
+    font-weight: 600;
+    text-wrap: balance;
   }
-  nav {
+  .bio {
+    margin-top: 1.5rem;
+  }
+  .bio p + p {
+    margin-top: 0.9rem;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding-top: 40px;
+  }
+  .intro nav {
+    display: none;
+  }
+  .intro nav a {
+    color: var(--soft);
+    text-decoration-color: transparent;
+  }
+  .intro nav a:hover {
+    color: var(--ink);
+  }
+  section {
+    scroll-margin-top: 56px;
+  }
+  .actions {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0.9rem 0 1rem;
+  }
+  .links {
+    display: flex;
+    gap: 1.25rem;
+  }
+  .button {
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--button);
+    border-radius: 8px;
+    background: var(--button);
+    color: var(--button-ink);
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .button.quiet {
+    border-color: color-mix(in srgb, var(--ink) 25%, transparent);
+    background: none;
+    color: var(--ink);
+  }
+  .button:hover {
+    opacity: 0.85;
+  }
+  .button.quiet:hover {
+    border-color: var(--ink);
+    opacity: 1;
+  }
+
+  .content {
+    display: grid;
+    gap: clamp(72px, 8vw, 112px);
+    padding-bottom: clamp(72px, 8vw, 112px);
+    min-width: 0;
+  }
+  .content p,
+  .content dd {
+    max-width: 42em;
+  }
+  .content section > p {
+    margin-top: 0.75rem;
+  }
+  .project {
+    margin-bottom: clamp(56px, 6vw, 80px);
+  }
+  .project :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+  }
+  .heading {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 20px;
-    margin-top: 16px;
-  }
-  nav .primary {
-    padding: 6px 14px;
-    border-radius: 8px;
-    background: var(--link);
-    color: var(--bg);
-    text-decoration: none;
-    font-weight: 600;
-  }
-  section > article + article {
-    margin-top: 28px;
-  }
-  .row {
-    display: flex;
-    justify-content: space-between;
     align-items: baseline;
-    gap: 16px;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    margin: 1.25rem 0 0.4rem;
   }
-  .row > span {
-    flex: none;
-    font-size: 14px;
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 1.5rem;
+    margin-top: 0.75rem;
   }
-  ul,
-  ol {
-    padding-left: 20px;
-    margin-top: 6px;
+  .content .foot {
+    max-width: none;
   }
-  li + li {
-    margin-top: 6px;
+  .content :global(.desk) {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+    margin-top: 1.5rem;
   }
-  article p + p {
-    margin-top: 4px;
+
+  .rows {
+    margin-top: 1.25rem;
   }
-  .stack,
-  .evidence {
-    font-size: 14px;
-    color: var(--muted);
-  }
-  .lede {
-    font-weight: 600;
-  }
-  .case-study {
-    margin-top: 10px;
-  }
-  .kind {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 2px;
-  }
-  .points + .stack,
-  .case-study + .stack {
-    margin-top: 10px;
-  }
-  .grid {
+  .rows > * {
     display: grid;
-    gap: 20px;
+    gap: 0.2rem 2rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--rule);
   }
-  @media (min-width: 640px) {
-    .grid {
-      grid-template-columns: 1fr 1fr;
+  dl.rows > * {
+    padding-block: 0.75rem;
+  }
+  .rows h3 {
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .rows h3 ~ p:last-child {
+    margin-top: 0.4rem;
+  }
+  @media (min-width: 620px) {
+    .rows > * {
+      grid-template-columns: 10.5rem 1fr;
     }
   }
-  .card {
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
+
+  @media (min-width: 960px) {
+    .layout {
+      grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+    }
+    .intro {
+      padding-block: 56px;
+    }
+    .content {
+      padding-top: 56px;
+    }
   }
-  .thumb {
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    border-bottom: 1px solid var(--line);
-    background: var(--line);
+  /* The introduction stays in view while the work scrolls past. */
+  @media (min-width: 960px) and (min-height: 680px) {
+    .intro {
+      position: sticky;
+      top: 0;
+      justify-content: space-between;
+      height: 100vh;
+    }
+    .intro nav {
+      display: grid;
+      gap: 0.35rem;
+      justify-items: start;
+    }
   }
-  .thumb img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  /* Crops that zoom each thumbnail to the part a reader can make out. */
-  .focus-app {
-    /* Past the browser chrome, onto the application itself. */
-    transform: scale(1.15);
-    transform-origin: 0 100%;
-  }
-  .focus-hero {
-    transform: scale(1.9);
-    transform-origin: 12% 28%;
-  }
-  .focus-phones {
-    object-position: center;
-  }
-  .card-body {
-    padding: 14px 16px 16px;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-  .card-body .links {
-    margin-top: auto;
-    padding-top: 10px;
-    display: flex;
-    gap: 14px;
-    font-size: 14px;
-  }
-  footer {
-    margin-top: 56px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-    display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  footer a {
-    color: var(--muted);
-  }
+
   @media print {
-    .thumb {
+    .content :global(img),
+    .actions {
       display: none;
     }
   }

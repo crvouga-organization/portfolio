@@ -6,9 +6,9 @@ const blob = (path: string): string => `${REPO}/blob/main/${path}`;
 export const WORKSPACE_CASE_STUDY: CaseStudy = {
   projectId: 'workspace-platform',
   slug: 'workspace-platform',
-  title: 'Workspace platform: infrastructure only code can change',
+  title: 'Letting coding agents work without giving them production access',
   subline:
-    'An AI coding agent cannot change production except through a pull request that passes every required check, and a daily drift report proves it.',
+    'AI coding agents write much of the code in my personal repository. They can only change production through a pull request that passes its tests.',
   description:
     'A monorepo platform where OpenTofu is the only way to change infrastructure, a daily report checks it, and AI coding agents work under enforced rules.',
   problem: [

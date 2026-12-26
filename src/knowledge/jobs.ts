@@ -23,13 +23,13 @@ export const JOBS: readonly Job[] = [
     achievements: [
       {
         id: 'geviti-member-features',
-        text: `Shipped member-facing features on web and mobile for the [Geviti member app](${GEVITI_APP_URL}): lab results, personalized protocols, prescriptions, and care-team coordination.`,
+        text: `Work across the whole Geviti platform: the [member app](${GEVITI_APP_URL}) on web (React) and mobile (React Native), the [marketing site](${GEVITI_SITE_URL}), the backend lab engine, and the software factory and CI the team ships through.`,
         themes: ['product-sense', 'mobile', 'regulated', 'frontend-craft'],
         topics: ['typescript', 'react', 'react-native'],
       },
       {
         id: 'geviti-lab-to-protocol',
-        text: `Built the path from a member's lab results to their [personalized protocol](${GEVITI_SITE_URL}): metrics they track over time, tied to the therapies their care team prescribes.`,
+        text: `Built the flow that turns a member's lab results into their personalized protocol: the metrics they track over time, tied to the therapies their care team prescribes.`,
         themes: ['data', 'ownership', 'regulated', 'product-sense'],
         topics: ['typescript', 'postgres', 'aws'],
       },
@@ -44,12 +44,12 @@ export const JOBS: readonly Job[] = [
     end: { year: 2025 },
     awards: [
       // 2024 Q1, 2024 Q2, 2024 Q3–Q4 (one award for both quarters), 2025 Q1.
-      'Four quarterly recognition awards, 2024–2025',
+      'Recognized with four quarterly awards, 2024–2025',
     ],
     achievements: [
       {
         id: 'triangulator-tech-lead',
-        text: `Led [**Triangulator**](${TRIANGULATOR_DEMO_URL}), which generated millions of transfer-credit suggestions across U.S. universities. Staff could approve, adjust, or reject ranked matches. Chose the stack, approved design docs, joined every technical design discussion, and established CI/CD and feature-flag practices.`,
+        text: `Technical lead for [**Triangulator**](${TRIANGULATOR_DEMO_URL}), which generated millions of transfer-credit suggestions for U.S. universities. Chose the stack, approved design docs, and introduced CI/CD and feature flags.`,
         themes: [
           'leadership',
           'architecture',
@@ -60,8 +60,19 @@ export const JOBS: readonly Job[] = [
         topics: ['python', 'vue', 'graphql', 'postgres', 'aws'],
       },
       {
+        id: 'study-hall-payments',
+        text: 'Rebuilt payment processing for [**Study Hall**](https://gostudyhall.com/), online courses from ASU and Crash Course. Payments with problems fell from about 5% to zero.',
+        themes: [
+          'payments',
+          'modernization',
+          'testing-quality',
+          'performance-scale',
+        ],
+        topics: ['nodejs', 'vue', 'aws', 'dynamodb'],
+      },
+      {
         id: 'orchard-lms-integration',
-        text: "Designed and built the learning-management-system integration for [**Orchard**](https://asuorchard.asu.edu/), ASU's assignment platform: single sign-on and grade sync, including recovery when a grade fails to post.",
+        text: "Designed and built the integration between [**Orchard**](https://asuorchard.asu.edu/), ASU's assignment platform, and the university's learning management system: single sign-on and grade sync, with recovery when a grade fails to post.",
         themes: [
           'integrations',
           'architecture',
@@ -75,17 +86,6 @@ export const JOBS: readonly Job[] = [
         text: 'Reworked the backend of [**ASU Earned Admissions**](https://ea.asu.edu/), where learners earn credit toward admission, and built its enrollment data sync and program opt-in flow.',
         themes: ['modernization', 'data', 'integrations', 'regulated'],
         topics: ['nodejs', 'typescript', 'dynamodb', 'aws', 'salesforce'],
-      },
-      {
-        id: 'study-hall-payments',
-        text: 'Rebuilt payment processing for [**Study Hall**](https://gostudyhall.com/), the learning platform ASU runs with Crash Course, reducing the share of payments with issues from about 5% to zero.',
-        themes: [
-          'payments',
-          'modernization',
-          'testing-quality',
-          'performance-scale',
-        ],
-        topics: ['nodejs', 'vue', 'aws', 'dynamodb'],
       },
       {
         id: 'sun-devils-features',
@@ -104,7 +104,7 @@ export const JOBS: readonly Job[] = [
     achievements: [
       {
         id: 'freelance-delivery',
-        text: 'Delivered custom websites and web applications for small businesses, from scoping through launch and handoff.',
+        text: 'Built and launched websites and web apps for small-business clients, handling scoping, delivery and handoff myself.',
         themes: ['stakeholders', 'ownership', 'product-sense'],
         topics: [],
       },

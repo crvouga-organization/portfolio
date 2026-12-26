@@ -83,11 +83,11 @@
   },
   "emulatesCatalog": {
     "url": "https://emulates.dev/catalog.json",
-    "asOf": "2026-12-14",
-    "services": 137,
-    "servicesCounted": 125,
-    "opsSupported": 2006,
-    "opsTotal": 2424
+    "asOf": "2026-12-26",
+    "services": 146,
+    "servicesCounted": 134,
+    "opsSupported": 2121,
+    "opsTotal": 2512
   },
   "headlessCombobox": {
     "commit": "7f69acff44a43d62af00b53d8b7511c1ec04790a",

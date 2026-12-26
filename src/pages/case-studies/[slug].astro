@@ -14,8 +14,7 @@ const study = CASE_STUDY;
 const figures = CASE_STUDY_FIGURES[study.projectId] ?? [];
 ---
 
-<Base title={`${study.title} — ${PERSON.name}`}>
-  <p class="back"><a href="/">← {PERSON.name}</a></p>
+<Base title={`${study.title}, ${PERSON.name}`}>
   <h1>{study.title}</h1>
   <p class="subline">{study.subline}</p>
   {
@@ -59,24 +58,22 @@ const figures = CASE_STUDY_FIGURES[study.projectId] ?? [];
 </Base>
 
 <style>
-  .back {
-    margin-bottom: 24px;
-    font-size: 14px;
-  }
   .subline {
-    margin-top: 12px;
-    font-size: 18px;
+    margin-top: 1.25rem;
+    font-size: 1.25rem;
+    line-height: 1.5;
   }
   section p + p {
-    margin-top: 12px;
+    margin-top: 1rem;
   }
   ul {
-    padding-left: 20px;
+    padding-left: 1.2rem;
+    list-style: disc;
   }
   .figures {
-    margin-top: 12px;
+    margin-top: 1rem;
   }
   li + li {
-    margin-top: 6px;
+    margin-top: 0.5rem;
   }
 </style>

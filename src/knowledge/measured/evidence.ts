@@ -32,6 +32,16 @@ export const GAMEZILLA_SPECS = {
   asOf: '2026-11-30',
 } as const;
 
+/**
+ * The contribution count on the public GitHub profile (it includes private
+ * repositories), read from github.com/users/crvouga/contributions.
+ */
+export const GITHUB_CONTRIBUTIONS = {
+  lastYear: 47177,
+  source: 'https://github.com/crvouga',
+  asOf: '2026-12-26',
+} as const;
+
 const catalog = verification.emulatesCatalog;
 
 export const EVIDENCE: Readonly<Record<string, readonly Measurement[]>> = {

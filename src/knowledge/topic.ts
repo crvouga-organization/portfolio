@@ -69,6 +69,9 @@ export const TOPIC_NAMES = {
   railway: 'Railway',
   openbao: 'OpenBao',
   playwright: 'Playwright',
+  ansible: 'Ansible',
+  tailscale: 'Tailscale',
+  beszel: 'Beszel',
 } as const satisfies Record<string, string>;
 
 export type Topic = keyof typeof TOPIC_NAMES;

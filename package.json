@@ -8,6 +8,8 @@
     "dev": "astro dev --port 4321",
     "health-check-urls": "bun run scripts/health-check-urls.ts",
     "lint": "astro sync && eslint . --max-warnings 0",
+    "screenshots": "bun run scripts/screenshots.ts",
+    "stages": "bun run scripts/stages.ts",
     "preview": "docker build -t portfolio-app . && docker run --rm -p 8080:80 portfolio-app",
     "tc": "astro check",
     "test": "bun test src scripts",
@@ -27,6 +29,7 @@
     "pdf-lib": "^1.17.1",
     "playwright": "^1.65.1",
     "prettier": "^3.10.1",
+    "sharp": "^0.35.6",
     "typescript": "~5.9.2",
     "zod": "4.6.7"
   },
