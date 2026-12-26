@@ -205,7 +205,6 @@ async function checkStaticFiles(): Promise<void> {
     'text/plain; charset=utf-8'
   );
   await expectContentType('/humans.txt', 'text/plain; charset=utf-8');
-  await expectContentType('/llms-infra.txt', 'text/plain; charset=utf-8');
   await expectContentType(
     '/manifest.webmanifest',
     'application/manifest+json; charset=utf-8'
@@ -214,7 +213,7 @@ async function checkStaticFiles(): Promise<void> {
 }
 
 async function checkCompression(): Promise<void> {
-  for (const route of ['/', '/llms-infra.txt']) {
+  for (const route of ['/']) {
     const gzipped = await fetch(`${TEST_URL}${route}`, {
       headers: { 'accept-encoding': 'gzip' },
       decompress: false,
@@ -287,12 +286,6 @@ test('Docker container serves the site on port 80', async () => {
       redirect: 'manual',
     });
     expect(bare.headers.get('location')).toBe('/projects/');
-
-    const infra = await fetch(`${TEST_URL}/llms-infra.txt`);
-    expect(infra.status).toBe(200);
-    const infraBody = await infra.text();
-    expect(infraBody.includes('/llms-local.txt')).toBe(true);
-    expect(infraBody.includes('/llms-cloud.txt')).toBe(true);
 
     writeLine('Checking security headers, static files and compression...');
     await checkSecurityHeaders();

@@ -1,12 +1,12 @@
 {
-  "$schema": "https://raw.githubusercontent.com/crvouga-organization/personal/main/packages/infra/app/hosting.schema.json",
+  "$schema": "https://raw.githubusercontent.com/crvouga-organization/app-starter/main/hosting.schema.json",
   "services": {
     "portfolio": {
       "build": {
         "dockerfile": "./Dockerfile",
         "context": "."
       },
-      "hostname": "www.chrisvouga.dev",
+      "hostname": "portfolio-stage.chrisvouga.dev",
       "port": 80,
       "env": {
         "PORT": "80"
