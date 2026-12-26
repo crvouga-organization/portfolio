@@ -13,14 +13,7 @@
       },
       "health_check": true,
       "health_path": "/",
-      "observability": false,
-      "secrets": ["GHCR_TOKEN"],
-      "railway": {
-        "registry": {
-          "username": "crvouga",
-          "vault_key": "GHCR_TOKEN"
-        }
-      }
+      "observability": false
     }
   }
 }

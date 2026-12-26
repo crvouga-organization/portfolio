@@ -88,11 +88,11 @@ variable "region" {
 }
 variable "image_owner" {
   type        = string
-  description = "GHCR owner used in image names (usually the GitHub owner)."
+  description = "Docker Hub namespace used in image names (the Docker Hub username)."
 }
 variable "image_prefix" {
   type        = string
-  description = "GHCR prefix: images are ghcr.io/<owner>/<prefix>-<service>:<tag>."
+  description = "Docker Hub prefix: images are docker.io/<namespace>/<prefix>-<service>:<tag>."
 }
 
 variable "zones" {

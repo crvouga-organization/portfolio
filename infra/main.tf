@@ -40,7 +40,7 @@ locals {
   ) }
 
   images = { for name, service in local.services : name =>
-    try(service.image, "ghcr.io/${var.image_owner}/${var.image_prefix}-${name}:${var.image_tag}")
+    try(service.image, "docker.io/${var.image_owner}/${var.image_prefix}-${name}:${var.image_tag}")
   }
 
   module_services = { for name, service in local.services : name => merge(service, {
@@ -119,16 +119,15 @@ resource "cloudflare_account_token" "app" {
 }
 
 module "service" {
-  for_each          = local.public
-  source            = "./modules/railway-service"
-  project_id        = railway_project.this.id
-  environment_id    = railway_project.this.default_environment.id
-  zone_id           = var.zones[var.primary_zone]
-  region            = var.region
-  service           = local.module_services[each.key]
-  image             = local.images[each.key]
-  variables         = local.variables[each.key]
-  registry_password = try(var.app_secrets[local.module_services[each.key].railway.registry.vault_key], null)
+  for_each       = local.public
+  source         = "./modules/railway-service"
+  project_id     = railway_project.this.id
+  environment_id = railway_project.this.default_environment.id
+  zone_id        = var.zones[var.primary_zone]
+  region         = var.region
+  service        = local.module_services[each.key]
+  image          = local.images[each.key]
+  variables      = local.variables[each.key]
 }
 
 module "internal_service" {

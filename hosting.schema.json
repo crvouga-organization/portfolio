@@ -12,7 +12,7 @@
       "type": "string"
     },
     "services": {
-      "description": "Each key is the Railway service name and the image name (ghcr.io/crvouga/chrisvouga-<name>).",
+      "description": "Each key is the Railway service name and the image name (docker.io/crvouga/chrisvouga-<name>).",
       "type": "object",
       "minProperties": 1,
       "propertyNames": {
@@ -156,22 +156,6 @@
             "health_timeout_seconds": {
               "type": "integer",
               "minimum": 1
-            },
-            "registry": {
-              "type": "object",
-              "description": "Private registry credentials for the image pull: username plus the app-secret name holding the registry token. The service's image package stays private.",
-              "additionalProperties": false,
-              "required": ["username", "vault_key"],
-              "properties": {
-                "username": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "vault_key": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              }
             }
           }
         }
