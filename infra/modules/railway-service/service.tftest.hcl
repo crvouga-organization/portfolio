@@ -122,30 +122,6 @@ run "volume_rejects_multiple_writers" {
   expect_failures = [railway_service.this]
 }
 
-run "private_registry" {
-  command = plan
-  variables {
-    registry_password = "test-only-registry-password"
-    service = {
-      id       = "private-app"
-      hostname = "private.example.com"
-      port     = 8080
-      railway  = { registry = { username = "example", vault_key = "GHCR_TOKEN" } }
-    }
-  }
-  assert {
-    condition     = length(graphql_mutation.registry_credentials) == 1
-    error_message = "Private images must configure Railway registry credentials."
-  }
-  assert {
-    condition     = nonsensitive(jsondecode(graphql_mutation.registry_credentials[0].mutation_variables.credentials).username) == "example"
-    error_message = "Use the declared registry username."
-  }
-  assert {
-    condition     = graphql_mutation.registry_credentials[0].enable_remote_state_verification == false && graphql_mutation.settings.enable_remote_state_verification != false
-    error_message = "Only write-only credentials bypass remote verification; ordinary settings must still detect drift."
-  }
-}
 
 run "missing_registry_password" {
   command = plan

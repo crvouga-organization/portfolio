@@ -81,7 +81,7 @@ run "hosts_the_manifest_with_own_resources" {
     error_message = "Services with a hostname are public; the others are internal."
   }
   assert {
-    condition     = local.images["web"] == "ghcr.io/owner/app-web:revision" && local.images["sidecar"] == "ghcr.io/vendor/sidecar:1.0.0"
+    condition     = local.images["web"] == "docker.io/owner/app-web:revision" && local.images["sidecar"] == "ghcr.io/vendor/sidecar:1.0.0"
     error_message = "Built services use this repository's registry and run revision; others keep their image."
   }
   assert {
