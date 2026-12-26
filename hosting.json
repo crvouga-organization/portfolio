@@ -6,7 +6,7 @@
         "dockerfile": "./Dockerfile",
         "context": "."
       },
-      "hostname": "portfolio-stage.chrisvouga.dev",
+      "hostname": "www.chrisvouga.dev",
       "port": 80,
       "env": {
         "PORT": "80"
