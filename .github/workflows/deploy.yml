@@ -105,7 +105,7 @@ jobs:
           set -euo pipefail
           package="${{ github.event.repository.name }}-${{ matrix.service.name }}"
           for _ in {1..10}; do
-            if gh api -X PATCH "users/${{ github.repository_owner }}/packages/container/${package}" -f visibility=public; then exit 0; fi
+            if gh api -X PATCH "orgs/${{ github.repository_owner }}/packages/container/${package}" -f visibility=public; then exit 0; fi
             sleep 10
           done
           echo "::error::Could not make GHCR package ${package} public."
