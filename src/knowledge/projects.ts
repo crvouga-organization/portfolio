@@ -76,7 +76,7 @@ export const PROJECT_FACTS: readonly ProjectFact[] = [
       url: 'https://github.com/crvouga/personal',
     },
     description:
-      'The monorepo and self-hosted platform behind this site and my side projects, where declared code is the only way to change infrastructure.',
+      'The repository behind my side projects, including the code that sets up their hosting.',
     topics: [
       'typescript',
       'opentofu',
@@ -101,7 +101,7 @@ export const PROJECT_FACTS: readonly ProjectFact[] = [
   },
   {
     id: 'geviti-app',
-    title: 'Geviti member app',
+    title: 'Geviti',
     setting: 'work',
     deployment: {
       t: 'public',
@@ -111,7 +111,7 @@ export const PROJECT_FACTS: readonly ProjectFact[] = [
       t: 'private',
     },
     description:
-      'Health and longevity platform that turns lab results into personalized protocols, therapies, and coordinated care. I build its member-facing features.',
+      'Health and longevity platform that turns lab results into personalized protocols, therapies, and coordinated care. I work across all of it: member app, marketing site, backend lab engine and CI.',
     topics: ['typescript', 'react', 'react-native', 'postgres', 'bun', 'aws'],
     themes: ['product-sense', 'mobile', 'regulated'],
   },
@@ -343,6 +343,37 @@ export const PROJECT_FACTS: readonly ProjectFact[] = [
       'A cozy puzzle game about guiding a pug through garden mazes, with every level automatically proven solvable.',
     topics: ['typescript', 'phaser', 'tone-js', 'javascript', 'html', 'docker'],
     themes: ['testing-quality', 'frontend-craft'],
+  },
+  {
+    id: 'homelab',
+    title: 'homelab',
+    setting: 'side',
+    deployment: { t: 'private' },
+    code: {
+      t: 'public',
+      url: 'https://github.com/crvouga-organization/homelab',
+    },
+    description:
+      'Ansible and TypeScript scripts that set up the computers I develop on at home and keep them on the same tools and settings.',
+    topics: [
+      'typescript',
+      'bun',
+      'ansible',
+      'opentofu',
+      'tailscale',
+      'beszel',
+      'docker',
+      'github-actions',
+      'cloudflare',
+      'openbao',
+    ],
+    themes: [
+      'cloud-infra',
+      'ci-cd',
+      'architecture',
+      'ai-assisted',
+      'ownership',
+    ],
   },
   {
     id: 'llm-proxy',

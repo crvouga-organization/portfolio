@@ -1,24 +1,21 @@
 ---
 /**
  * Every project in the knowledge base with its links: a quick index for
- * Chris, linked quietly from the homepage footer and kept out of search.
+ * Chris, linked quietly from the homepage and kept out of search.
  */
 import Base from '../layouts/Base.astro';
 import { ALL_PROJECTS, PERSON } from '../content';
 ---
 
-<Base title={`All projects — ${PERSON.name}`} noindex>
-  <p class="back"><a href="/">← {PERSON.name}</a></p>
+<Base title={`All projects, ${PERSON.name}`} noindex>
   <h1>All projects</h1>
   <ul class="list">
     {
       ALL_PROJECTS.map((project) => (
         <li>
-          <div class="row">
-            <strong>{project.name}</strong>
-            <span class="muted">{project.kind}</span>
-          </div>
-          <p class="muted">{project.description}</p>
+          <h2>{project.name}</h2>
+          <p class="soft">{project.kind}</p>
+          <p>{project.description}</p>
           {project.links.length > 0 && (
             <p class="links">
               {project.links.map((link) => (
@@ -33,35 +30,22 @@ import { ALL_PROJECTS, PERSON } from '../content';
 </Base>
 
 <style>
-  .back {
-    margin-bottom: 24px;
-    font-size: 14px;
-  }
   .list {
-    list-style: none;
-    padding: 0;
-    margin-top: 24px;
+    margin-top: 2.5rem;
   }
   .list li {
-    padding: 12px 0;
-    border-top: 1px solid var(--line);
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--rule);
   }
-  .row {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    align-items: baseline;
+  .list h2 {
+    margin: 0;
+    font-size: 1.25rem;
   }
-  .row span {
-    font-size: 13px;
-    flex: none;
-  }
-  p {
-    font-size: 14px;
-    margin-top: 2px;
+  p + p {
+    margin-top: 0.4rem;
   }
   .links {
     display: flex;
-    gap: 14px;
+    gap: 1.25rem;
   }
 </style>

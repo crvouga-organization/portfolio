@@ -1,13 +1,19 @@
 ---
-import { PERSON } from '../content';
+import siteSans from '../assets/fonts/site-sans.woff2?url';
+import { PERSON, RESUME_PATH } from '../content';
 
 interface Props {
   title?: string;
   noindex?: boolean;
+  /** The homepage carries its own introduction in place of the header. */
+  home?: boolean;
 }
-const { title = `${PERSON.name} — ${PERSON.title}`, noindex = false } =
-  Astro.props;
-const description = `${PERSON.title}. ${PERSON.pitch}`;
+const {
+  title = `${PERSON.name}, ${PERSON.title}`,
+  noindex = false,
+  home = false,
+} = Astro.props;
+const card = `${PERSON.site}/og.png`;
 ---
 
 <!doctype html>
@@ -16,88 +22,224 @@ const description = `${PERSON.title}. ${PERSON.pitch}`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={description} />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={PERSON.site + '/'} />}
+    <meta name="description" content={PERSON.description} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <link
+          rel="canonical"
+          href={PERSON.site + (home ? '/' : Astro.url.pathname)}
+        />
+      )
+    }
+    <link rel="preload" href={siteSans} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
+    <meta
+      name="format-detection"
+      content="telephone=no, date=no, address=no, email=no"
+    />
+    <meta name="theme-color" content="#15171b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={PERSON.site + '/'} />
+    <meta property="og:url" content={PERSON.site + Astro.url.pathname} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={PERSON.description} />
+    <meta property="og:image" content={card} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <main>
+    <a class="skip" href="#main">Skip to content</a>
+    {
+      !home && (
+        <header class="top">
+          <div class="wrap top-row">
+            <a class="name" href="/">
+              {PERSON.name}
+            </a>
+            <nav aria-label="Main">
+              <a href={RESUME_PATH}>Résumé</a>
+              <a href={`mailto:${PERSON.email}`}>Email</a>
+            </nav>
+          </div>
+        </header>
+      )
+    }
+    <main id="main" class:list={[{ 'wrap page': !home }]}>
       <slot />
     </main>
   </body>
 </html>
 
 <style is:global>
+  @font-face {
+    font-family: 'Site Sans';
+    src: url('../assets/fonts/site-sans.woff2') format('woff2');
+    font-weight: 400 700;
+    font-stretch: 100% 115%;
+    font-display: swap;
+  }
+
   :root {
-    --bg: #fff;
-    --text: #1a1a1a;
-    --muted: #5c5c5c;
-    --line: #e5e5e5;
-    --link: #0b57d0;
+    --page: #ffffff;
+    --ink: #16181d;
+    --soft: #60666f;
+    --rule: #e5e7ea;
+    --button: #16181d;
+    --button-ink: #ffffff;
+
+    --sans: 'Site Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --gutter: clamp(20px, 4vw, 56px);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #111;
-      --text: #ececec;
-      --muted: #a3a3a3;
-      --line: #2a2a2a;
-      --link: #8ab4f8;
+      --page: #15171b;
+      --ink: #eceef1;
+      --soft: #9ba2ac;
+      --rule: #2b2f36;
+      --button: #eceef1;
+      --button-ink: #15171b;
     }
   }
-  * {
+
+  *,
+  *::before,
+  *::after {
     box-sizing: border-box;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    font: 400 1.0625rem/1.6 var(--sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  main {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 64px 20px;
-  }
-  h1 {
-    font-size: 32px;
-    line-height: 1.2;
-    margin: 0;
-  }
-  h2 {
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin: 48px 0 16px;
-  }
-  h3 {
-    font-size: 16px;
-    margin: 0;
-  }
+  h1,
+  h2,
+  h3,
   p,
-  ul {
+  ul,
+  ol,
+  dl,
+  dd,
+  figure {
     margin: 0;
+    padding: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  h1,
+  h2,
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ul,
+  ol {
+    list-style: none;
+  }
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
   }
   a {
-    color: var(--link);
-    text-underline-offset: 2px;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 0.2em;
   }
-  .muted {
-    color: var(--muted);
+  a:hover {
+    text-decoration-color: currentColor;
   }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1400px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .soft {
+    color: var(--soft);
+  }
+  .skip {
+    position: absolute;
+    left: var(--gutter);
+    top: -4rem;
+    z-index: 2;
+    padding: 0.6rem 1rem;
+    background: var(--button);
+    color: var(--button-ink);
+  }
+  .skip:focus {
+    top: 0.75rem;
+  }
+
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 88px;
+  }
+  .name {
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .top nav {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  /* Reading pages: a case study, the project list, not found. */
+  .page {
+    padding-block: clamp(32px, 5vw, 64px) 120px;
+  }
+  .page > * {
+    max-width: 44rem;
+  }
+  .page h1 {
+    font-size: clamp(1.75rem, 3.4vw, 2.25rem);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .page h2 {
+    margin: 2.75rem 0 0.6rem;
+  }
+
   @media print {
-    main {
-      padding: 0;
+    .top nav,
+    .skip {
+      display: none;
     }
   }
 </style>
