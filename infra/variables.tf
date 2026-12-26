@@ -131,6 +131,12 @@ variable "bucket_name" {
   description = "R2 bucket name. Empty: this repository uses no object storage."
 }
 
+variable "storage_env" {
+  type        = map(string)
+  default     = {}
+  description = "Rename the injected S3_* values: environment variable => one of S3_BUCKET, S3_ENDPOINT, S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY."
+}
+
 variable "otel" {
   type = object({
     endpoint            = string
