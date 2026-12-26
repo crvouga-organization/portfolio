@@ -19,9 +19,8 @@ To change a fact, edit `src/knowledge/`. To change what is shown, edit `src/cont
 
 - **Astro static output**: `/`, one case study at `/case-studies/<slug>/`, `/projects/` (every project in the knowledge base, linked quietly from the footer, `noindex`), `/404.html` and `/chris-vouga-resume.pdf`. No client JavaScript, no web fonts, no third-party requests, no tracking.
 - **Résumé PDF**: rendered by Playwright's Chromium during `astro build`. The build fails if it is more than one page.
-- **Hosting**: nginx in a Docker image ([`Dockerfile`](Dockerfile), [`nginx.conf`](nginx.conf)), deployed from this repo via [`hosting.json`](hosting.json) and the platform's reusable app workflow (`.github/workflows/deploy.yml`). Links to the old site's pages redirect: `/projects/<slug>/` to `/projects/`, everything else (`/a/…`, `/roles/`, …) to `/`.
+- **Hosting**: nginx in a Docker image ([`Dockerfile`](Dockerfile), [`nginx.conf`](nginx.conf)), deployed from this repo via [`hosting.json`](hosting.json), its own OpenTofu root (`infra/`) and its own deploy workflow (`.github/workflows/deploy.yml`). Links to the old site's pages redirect: `/projects/<slug>/` to `/projects/`, everything else (`/a/…`, `/roles/`, …) to `/`.
 - **Headers**: [`nginx/security-headers.conf`](nginx/security-headers.conf) plus a Content-Security-Policy that [`scripts/csp.ts`](scripts/csp.ts) generates from the built HTML (hashes of the inline styles; no `'unsafe-inline'`).
-- CI compares the committed `public/llms-*.txt` files with the guides generated from [personal](https://github.com/crvouga-organization/personal). To refresh them, run `bun run llms:sync` in that checkout. Copy `llms.txt` to `public/llms-infra.txt`, then copy `llms-local.txt` and `llms-cloud.txt` into `public/` with their original names.
 
 ## Commands
 
