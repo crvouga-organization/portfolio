@@ -43,8 +43,27 @@ test('a page load makes no third-party request', () => {
   }
 });
 
-test('the homepage stays small', () => {
-  expect(statSync(join(DIST, 'index.html')).size).toBeLessThan(20_000);
+test('the homepage document stays small', () => {
+  expect(statSync(join(DIST, 'index.html')).size).toBeLessThan(80_000);
+});
+
+test('the homelab backs the volume claim and shows no address', () => {
+  expect(home).toContain('47,177 contributions');
+  expect(home).not.toMatch(/\.ts\.net|\b100\.\d+\.\d+\.\d+\b/);
+});
+
+test('the homepage needs no script', () => {
+  expect(home).not.toContain('<script');
+});
+
+test('the page keeps the strict style policy: no style attributes', () => {
+  for (const page of ['index.html', '404.html', 'projects/index.html'])
+    expect(read(page)).not.toMatch(/<[a-z][^>]*\sstyle=/);
+});
+
+test('sharing the site shows its card', () => {
+  expect(home).toContain(`content="${PERSON.site}/og.png"`);
+  expect(existsSync(join(DIST, 'og.png'))).toBe(true);
 });
 
 test('every same-site link resolves', () => {

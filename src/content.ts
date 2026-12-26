@@ -11,18 +11,15 @@ import { yearsOfExperience } from './knowledge/index';
 import { JOBS as JOB_FACTS } from './knowledge/jobs';
 import { PROJECT_FACTS } from './knowledge/projects';
 import { ARCHIVE_PROJECT_FACTS } from './knowledge/projects-archive';
-import { EVIDENCE } from './knowledge/measured/evidence';
+import {
+  GAMEZILLA_SPECS,
+  GITHUB_CONTRIBUTIONS,
+} from './knowledge/measured/evidence';
 import platformFacts from './knowledge/measured/platform-facts.json';
 import verification from './knowledge/measured/verification.json';
 import { PROJECT_MEDIA } from './knowledge/media';
-import {
-  AGENTIC_CANDOR,
-  AGENTIC_PRINCIPLES,
-  AGENTIC_WORKFLOW_TITLE,
-} from './knowledge/method';
 import { TOPIC_NAMES, type Topic } from './knowledge/topic';
 import type { Job as JobFact, ProjectFact } from './knowledge/types';
-import DEFAULT_ROLE from './market/roles/tech-company-senior-developer';
 
 /** Achievements left off the page (still in the knowledge base). */
 const HIDDEN_ACHIEVEMENTS: ReadonlySet<string> = new Set([
@@ -42,18 +39,6 @@ const UNLINKED: ReadonlySet<string> = new Set([
 /** Projects whose code link stays off until their default branch is green. */
 const HIDDEN_CODE: ReadonlySet<string> = new Set(['gamezilla']);
 
-/**
- * Projects on the page, in order: shipped products from paid work first,
- * then the two strongest side projects. The workspace platform's case study
- * is linked from the AI section instead; every other project is on /projects/.
- */
-const SHOWN_PROJECTS = [
-  'triangulator',
-  'study-hall',
-  'emulates',
-  'gamezilla',
-] as const;
-
 /** The one long-form write-up the page links. */
 export const CASE_STUDY: CaseStudy = WORKSPACE_CASE_STUDY;
 export const CASE_STUDY_PATH = `/case-studies/${CASE_STUDY.slug}/`;
@@ -67,17 +52,17 @@ export const PERSON = {
   name: IDENTITY.name,
   title: IDENTITY.title,
   years: yearsOfExperience(),
-  /** The method: how the work gets shipped and verified. */
-  pitch: DEFAULT_ROLE.voice.statement,
-  /** The specific line: domains and the lead role. */
-  scope: DEFAULT_ROLE.voice.statementSecondary,
+  /** Search results and link previews. */
+  description:
+    'Senior full-stack engineer in Phoenix. I work across the whole Geviti product, from the member app to the backend and CI, and maintain emulates, an open-source testing library.',
   location: [
     `${IDENTITY.location.city}, ${IDENTITY.location.region}`,
     WORK_PREFERENCE,
     LOGISTICS.authorization,
   ]
     .filter(Boolean)
-    .join(' · '),
+    .join(', ')
+    .replace(' · ', ', '),
   email: IDENTITY.email,
   site: IDENTITY.siteUrl,
   github: IDENTITY.profiles.github,
@@ -91,6 +76,8 @@ export type Job = {
   readonly dates: string;
   /** The technologies this role's work used, most used first. */
   readonly stack: string;
+  /** One line for the page, which shows the detail on the project cards. */
+  readonly summary: string;
   /** Markdown-lite: `[text](url)` links and `**bold**`. */
   readonly bullets: readonly string[];
 };
@@ -132,10 +119,26 @@ const unlink = (text: string): string =>
     (match, label: string, url: string) => (UNLINKED.has(url) ? label : match)
   );
 
+const JOB_SUMMARY: Readonly<Record<string, string>> = {
+  geviti:
+    'The whole product: the member app on web and mobile, the marketing site, the backend lab engine, the software factory and CI.',
+  'one-origin':
+    'Technical lead on Triangulator. Payments, integrations and backend work on four Arizona State University products: Study Hall, Orchard, Earned Admissions and Sun Devils. Four quarterly recognition awards, 2024–2025.',
+  freelancing:
+    'Websites and web apps for small businesses, from scoping to handoff.',
+};
+
+const summaryOf = (id: string): string => {
+  const summary = JOB_SUMMARY[id];
+  if (summary === undefined) throw new Error(`No summary for job "${id}"`);
+  return summary;
+};
+
 export const JOBS: readonly Job[] = JOB_FACTS.map((job) => ({
   employer: job.employer,
   ...(job.employerUrl === undefined ? {} : { url: job.employerUrl }),
   title: job.title,
+  summary: summaryOf(job.id),
   dates: `${when(job.start)} – ${job.end === 'Present' ? 'Present' : when(job.end)}`,
   stack: jobTopics(job)
     .slice(0, MAX_STACK)
@@ -149,156 +152,214 @@ export const JOBS: readonly Job[] = JOB_FACTS.map((job) => ({
   ],
 }));
 
+type ShownProject = {
+  readonly id:
+    | 'geviti-app'
+    | 'emulates'
+    | 'gamezilla'
+    | 'triangulator'
+    | 'study-hall'
+    | 'orchard';
+  /** The link to show, when not the project fact's own. */
+  readonly link?: string;
+  /** Chris's part in it, in a few words. */
+  readonly role: string;
+  /** What it is and what Chris did, one plain paragraph each (Markdown-lite). */
+  readonly text: readonly string[];
+  /** The one-line version for the résumé. */
+  readonly resume?: string;
+  /** The technologies to name, most telling first; each must be a known fact. */
+  readonly tools: readonly Topic[];
+  /** The interface shown, listed in the knowledge base's media. */
+  readonly media: string;
+  readonly alt: string;
+};
+
+const { emulatesCatalog } = verification;
+
+/**
+ * Projects on the page, all at the same size: the best of the current job,
+ * side projects and earlier work, recent first. The rest are on /projects/.
+ */
+const count = (n: number): string => n.toLocaleString('en-US');
+
+const SHOWN: readonly ShownProject[] = [
+  {
+    id: 'geviti-app',
+    link: 'https://www.gogeviti.com/',
+    role: 'Senior engineer, 2026 to now',
+    text: [
+      'Geviti turns a member’s lab results into a personalized health protocol, with prescriptions and a care team behind it. I work on all of it: the member app on web and mobile, the marketing site, the backend lab engine, and the software factory and CI we ship through.',
+    ],
+    tools: ['typescript', 'react', 'react-native', 'postgres', 'aws'],
+    media: '/geviti-app-screenshot.optimized.webp',
+    alt: 'The Geviti marketing site, with the member app on a phone in front of it',
+  },
+  {
+    id: 'emulates',
+    role: 'Open source',
+    text: [
+      `Lets TypeScript tests use Stripe, Postgres, S3 and other services with no network, containers or accounts. There are [${String(emulatesCatalog.services)} emulators](${emulatesCatalog.url}) so far.`,
+    ],
+    resume: `Open-source emulators of Stripe, Postgres, S3 and other services that run inside a TypeScript test, with no containers or accounts. ${String(emulatesCatalog.services)} emulators so far.`,
+    tools: ['typescript', 'nodejs', 'bun'],
+    media: '/emulates-screenshot.optimized.webp',
+    alt: 'The emulates site: in-process emulators for APIs and databases',
+  },
+  {
+    id: 'gamezilla',
+    role: 'Side project',
+    text: [
+      `Real-time chess and puzzles with friends. It keeps working offline and syncs when you reconnect. Its behavior is written as [${count(GAMEZILLA_SPECS.features)} specs](${GAMEZILLA_SPECS.source}) that run as tests.`,
+    ],
+    resume: `Real-time, offline-first chess app. ${count(GAMEZILLA_SPECS.features)} executable specs covering ${count(GAMEZILLA_SPECS.scenarios)} scenarios define its behavior.`,
+    tools: ['typescript', 'react', 'websocket', 'sqlite'],
+    media: '/gamezilla.optimized.webp',
+    alt: 'One chess game on two phones, each from its own player’s side',
+  },
+  {
+    id: 'triangulator',
+    role: 'Technical lead, One Origin',
+    text: [
+      'Suggests which courses should transfer between universities. Staff accept, adjust or reject each match, and it has made millions of suggestions. I led the engineering, chose the stack, and set up CI/CD and feature flags.',
+    ],
+    tools: ['python', 'graphql', 'vue', 'postgres', 'aws'],
+    media: '/triangulator/suggestion-details.optimized.webp',
+    alt: 'Triangulator: English 100 at Northern Arizona University matched to First-Year Composition at Arizona State University with a score of 89, and buttons to reject or accept',
+  },
+  {
+    id: 'study-hall',
+    role: 'Senior engineer, One Origin',
+    text: [
+      'Online college courses from Arizona State and Crash Course. About 5% of payments had problems. I rebuilt payment processing and that went to zero.',
+    ],
+    tools: ['nodejs', 'vue', 'dynamodb', 'aws'],
+    media: '/studyhall.optimized.webp',
+    alt: 'Study Hall course page: Code and Programming for Beginners, with its modules and enrollment details',
+  },
+  {
+    id: 'orchard',
+    role: 'Senior engineer, One Origin',
+    text: [
+      'Arizona State’s platform for building assignments. I built its connection to the university’s learning management system: single sign-on, grade sync, and recovery when a grade fails to post.',
+    ],
+    tools: ['php', 'mysql', 'javascript'],
+    media: '/orchard.optimized.webp',
+    alt: 'Orchard assignment page: an embedded precalculus video with subject and attribution details',
+  },
+];
+
 export type Project = {
+  readonly id: ShownProject['id'];
   readonly name: string;
-  /** "Work" for a product built in a paid role, else "Side project". */
-  readonly kind: string;
-  readonly description: string;
+  readonly role: string;
+  /** Built in a paid role. */
+  readonly work: boolean;
+  readonly text: readonly string[];
+  readonly resume?: string;
+  readonly tools: string;
+  readonly alt: string;
   readonly live?: string;
   readonly code?: string;
-  /** Same-site path of its case study, when it has the page's one. */
-  readonly caseStudy?: string;
-  /** The project's first measurement, with where to check it. */
-  readonly evidence?: { readonly text: string; readonly source: string };
-  readonly image?: Image;
 };
 
-export type Image = {
-  readonly src: string;
-  readonly alt: string;
-  readonly width: number;
-  readonly height: number;
-  /** A crop class (`focus-<name>` in the page CSS) that zooms to the readable part. */
-  readonly focus: string;
+/** Stops the build when the page claims what the knowledge base does not. */
+const assertKnown = (shown: ShownProject, fact: ProjectFact): void => {
+  const media = PROJECT_MEDIA[shown.id];
+  if (media === undefined) throw new Error(`No media for ${shown.id}`);
+  if (![...media.imageSrc, ...media.galleryImageSrc].includes(shown.media))
+    throw new Error(`${shown.media} is not in the media of ${shown.id}`);
+  for (const tool of shown.tools)
+    if (!fact.topics.includes(tool))
+      throw new Error(`${shown.id} does not use "${tool}"`);
 };
 
-type ShownImage = {
-  /** One of the project's screenshots in the knowledge base's media. */
-  readonly src: string;
-  /** When the chosen screenshot is not the one the media's alt text describes. */
-  readonly alt?: string;
-  /** Intrinsic size, for layout stability. */
-  readonly size: readonly [number, number];
-  /** The crop that makes it legible at card size. */
-  readonly focus: string;
-};
+const linksOf = (fact: ProjectFact): Pick<Project, 'live' | 'code'> => ({
+  ...(fact.deployment.t === 'public' ? { live: fact.deployment.url } : {}),
+  ...(fact.code.t === 'public' && !HIDDEN_CODE.has(fact.id)
+    ? { code: fact.code.url }
+    : {}),
+});
 
-/** Each shown project's thumbnail: the product's own interface where one exists. */
-const IMAGES: Readonly<Record<string, ShownImage>> = {
-  triangulator: {
-    src: '/triangulator.optimized.webp',
-    size: [1400, 875],
-    focus: 'app',
-  },
-  'study-hall': {
-    src: '/studyhall.optimized.webp',
-    alt: 'Study Hall course page: Code and Programming for Beginners, with its modules and enrollment details',
-    size: [1400, 875],
-    focus: 'app',
-  },
-  emulates: {
-    src: '/emulates-screenshot.optimized.webp',
-    size: [1400, 788],
-    focus: 'hero',
-  },
-  gamezilla: {
-    src: '/gamezilla.optimized.webp',
-    size: [1400, 788],
-    focus: 'phones',
-  },
-};
-
-const imageFor = (id: string): Image | undefined => {
-  const media = PROJECT_MEDIA[id];
-  const shown = IMAGES[id];
-  if (media === undefined || shown === undefined) return undefined;
-  if (![...media.imageSrc, ...media.galleryImageSrc].includes(shown.src))
-    throw new Error(
-      `${shown.src} is not in the knowledge base's media for ${id}`
-    );
+export const PROJECTS: readonly Project[] = SHOWN.map((shown) => {
+  const fact = PROJECT_FACTS.find((p) => p.id === shown.id);
+  if (fact === undefined) throw new Error(`No project fact "${shown.id}"`);
+  assertKnown(shown, fact);
   return {
-    src: shown.src,
-    alt: shown.alt ?? media.imageAlt,
-    width: shown.size[0],
-    height: shown.size[1],
-    focus: shown.focus,
-  };
-};
-
-export const PROJECTS: readonly Project[] = SHOWN_PROJECTS.map((id) => {
-  const fact = PROJECT_FACTS.find((p) => p.id === id);
-  if (fact === undefined) throw new Error(`No project fact "${id}"`);
-  const evidence = EVIDENCE[id]?.[0];
-  const image = imageFor(id);
-  return {
+    id: shown.id,
     name: fact.title,
-    kind: fact.setting === 'work' ? 'Work' : 'Side project',
-    description: fact.description,
-    ...(fact.deployment.t === 'public' ? { live: fact.deployment.url } : {}),
-    ...(fact.code.t === 'public' && !HIDDEN_CODE.has(id)
-      ? { code: fact.code.url }
-      : {}),
-    ...(CASE_STUDY.projectId === id ? { caseStudy: CASE_STUDY_PATH } : {}),
-    ...(evidence === undefined
-      ? {}
-      : { evidence: { text: evidence.text, source: evidence.source } }),
-    ...(image === undefined ? {} : { image }),
+    role: shown.role,
+    work: fact.setting === 'work',
+    text: shown.text,
+    ...(shown.resume === undefined ? {} : { resume: shown.resume }),
+    tools: shown.tools.map((t) => TOPIC_NAMES[t]).join(', '),
+    alt: shown.alt,
+    ...linksOf(fact),
+    ...(shown.link === undefined ? {} : { live: shown.link }),
   };
 });
 
-export type AgentPoint = {
-  readonly title: string;
-  readonly text: string;
-  readonly link: { readonly label: string; readonly href: string };
-};
-
-const principle = (title: string): (typeof AGENTIC_PRINCIPLES)[number] => {
-  const found = AGENTIC_PRINCIPLES.find((p) => p.title === title);
-  if (found === undefined) throw new Error(`No principle "${title}"`);
-  return found;
-};
-
-const first = <T>(items: readonly T[]): T => {
-  const item = items[0];
-  if (item === undefined) throw new Error('empty list');
-  return item;
-};
-
-const n = (value: number): string => value.toLocaleString('en-US');
-const firstSentence = (text: string): string =>
-  text.split(/(?<=\.) /)[0] ?? text;
-const WORKSPACE = verification.workspace;
-const SPEC = principle('Start from the spec.');
-const GATE = principle('Let the pipeline decide.');
-const CANDOR_PR = AGENTIC_CANDOR.steps[0]?.link;
-const TRAILERS = platformFacts.aiCoAuthorTrailers.byTool;
-
-/** How the work is done with AI coding agents: three claims, each with a source. */
-export const AGENTS = {
-  title: 'How I work with AI coding agents',
-  lede: AGENTIC_WORKFLOW_TITLE,
-  points: [
-    { title: SPEC.title, text: SPEC.body, link: first(SPEC.receipts) },
-    {
-      title: GATE.title,
-      text: `${firstSentence(GATE.body)} Since ${verification.window.from}: ${n(WORKSPACE.mergedPrs)} pull requests merged, ${n(WORKSPACE.aiCoAuthoredPrs)} co-written with agents; CI stopped ${n(WORKSPACE.prsFailedCiBeforeMerge)} until fixed.`,
-      link: {
-        label: 'Merged pull requests',
-        href: 'https://github.com/crvouga/personal/pulls?q=is%3Apr+is%3Amerged',
-      },
-    },
-    {
-      title: `${AGENTIC_CANDOR.title}.`,
-      text: `${AGENTIC_CANDOR.gist} The next check caught it, and it now runs on every change.`,
-      link: CANDOR_PR ?? first(GATE.receipts),
-    },
-  ] satisfies readonly AgentPoint[],
-  caseStudy: {
-    label: CASE_STUDY.title,
-    href: `/case-studies/${CASE_STUDY.slug}/`,
-  },
-  tooling: `Daily tools: ${TRAILERS.map((t) => `${t.tool} (${n(t.trailers)} co-authored commits)`).join(', ')}.`,
+/** Who Chris is, for the top of the page and of the résumé. */
+export const INTRO = {
+  /** One short paragraph each. */
+  page: [
+    'I work across the whole product at Geviti, a health company: the member app on web and mobile, the marketing site, the lab engine behind them, and CI.',
+    'Before that I spent three years at One Origin building software for universities, one product as technical lead. On my own time I maintain an open-source testing library and a chess app.',
+  ],
+  place: `${IDENTITY.location.city}, ${IDENTITY.location.region}, or remote`,
+  resume: `Senior full-stack engineer with ${String(yearsOfExperience())} years of experience shipping web and mobile products in health and education. Currently works across the whole Geviti platform: member app, marketing site, backend lab engine and CI. Previously technical lead on a university transfer-credit product. Maintains emulates, an open-source testing library. Works daily with AI coding agents, behind written specs, automated tests and code review.`,
 } as const;
+
+/**
+ * How the work gets done, said once. The homelab is not a project: it is why
+ * the contribution count is high, and the picture sits beside that sentence.
+ */
+export const VOLUME = {
+  title: 'How I work',
+  text: [
+    `Coding agents write a lot of my code. I use Claude Code and Cursor every day, through T3 Code so several can run at once on five computers at home. That is why [my GitHub](${GITHUB_CONTRIBUTIONS.source}) shows ${count(GITHUB_CONTRIBUTIONS.lastYear)} contributions in the last year, across my job and my own projects.`,
+    `Before an agent starts, I write down what done looks like. Afterward I read the diff, and CI has to pass before anything merges. This went wrong once: a check was skipped and a bad change merged. [I wrote up what happened and what I changed](${CASE_STUDY_PATH}).`,
+  ],
+  alt: '3D render of the five computers: a laptop, two stacked mini PCs, a Mac Studio and a Mac mini, with a pair of drumsticks',
+} as const;
+
+/** Tools by kind. Each one appears in a job or a project. */
+export const STACK: readonly {
+  readonly label: string;
+  readonly items: readonly Topic[];
+}[] = [
+  { label: 'Languages', items: ['typescript', 'python', 'go', 'rust', 'php'] },
+  {
+    label: 'Front end',
+    items: ['react', 'react-native', 'vue', 'nuxt', 'tailwind'],
+  },
+  {
+    label: 'Back end',
+    items: [
+      'nodejs',
+      'bun',
+      'graphql',
+      'postgres',
+      'dynamodb',
+      'mysql',
+      'sqlite',
+    ],
+  },
+  {
+    label: 'Infrastructure',
+    items: [
+      'aws',
+      'docker',
+      'opentofu',
+      'github-actions',
+      'cloudflare',
+      'ansible',
+    ],
+  },
+];
+
+export const stackLine = (group: (typeof STACK)[number]): string =>
+  group.items.map((t) => TOPIC_NAMES[t]).join(', ');
 
 export const EDUCATION = DEGREES.map(
   (d) => `${d.degree}, ${d.institution}, ${String(d.yearEnd)}`
@@ -312,6 +373,7 @@ export const SKILLS = [
       ...SIDE_SKILLS,
     ]),
   ].map((t) => TOPIC_NAMES[t]),
+  'T3 Code',
   // The AI coding tools the commit history names as co-authors.
   ...platformFacts.aiCoAuthorTrailers.byTool.map((t) => t.tool),
 ].join(', ');
@@ -351,9 +413,7 @@ export type ListedProject = {
 
 const listed = (fact: ProjectFact, archived: boolean): ListedProject => ({
   name: fact.title,
-  kind: [fact.setting === 'work' ? 'Work' : 'Side', archived ? 'archive' : '']
-    .filter(Boolean)
-    .join(' · '),
+  kind: `${fact.setting === 'work' ? 'Work' : 'Side project'}${archived ? ', archived' : ''}`,
   description: fact.description,
   links: [
     ...(CASE_STUDY.projectId === fact.id
@@ -370,6 +430,9 @@ const listed = (fact: ProjectFact, archived: boolean): ListedProject => ({
 
 /** Every project in the knowledge base, for the unlisted `/projects/` page. */
 export const ALL_PROJECTS: readonly ListedProject[] = [
-  ...PROJECT_FACTS.map((fact) => listed(fact, false)),
+  // The homelab is how the work gets done, not a project.
+  ...PROJECT_FACTS.filter((fact) => fact.id !== 'homelab').map((fact) =>
+    listed(fact, false)
+  ),
   ...ARCHIVE_PROJECT_FACTS.map((fact) => listed(fact, true)),
 ];
