@@ -97,19 +97,6 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}-${{ matrix.service.name }}:latest
             ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}-${{ matrix.service.name }}:${{ github.sha }}
-      - name: Make package public
-        # Railway pulls anonymously; a new package defaults to private.
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          package="${{ github.event.repository.name }}-${{ matrix.service.name }}"
-          for _ in {1..10}; do
-            if gh api -X PATCH "orgs/${{ github.repository_owner }}/packages/container/${package}" -f visibility=public; then exit 0; fi
-            sleep 10
-          done
-          echo "::error::Could not make GHCR package ${package} public."
-          exit 1
   deploy:
     name: Deploy
     needs: [manifest, build]
@@ -146,8 +133,18 @@ jobs:
         with:
           tofu_version: 1.13.0
           tofu_wrapper: false
+      - name: Build app secrets
+        # One env line per secret named in hosting.json. Secrets never enter
+        # the manifest; only their names do.
+        id: app_secrets
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          jq -n --arg GHCR_TOKEN "$GHCR_TOKEN" \
+            '{ GHCR_TOKEN: $GHCR_TOKEN }' > infra/app-secrets.json
       - name: Configure state and inputs
-        # The portfolio takes no secrets: hosting.json declares none.
         env:
           IMAGE_TAG: ${{ github.sha }}
         run: |
@@ -163,8 +160,11 @@ jobs:
           }' > infra/backend.backend.json
           jq -n --arg repository "$TF_VAR_repository" --arg tag "$IMAGE_TAG" \
             --argjson manifest "$(cat hosting.json)" \
-            '{ repository: $repository, image_tag: $tag, manifest: $manifest, app_secrets: {}, otel: null }' \
+            --argjson app_secrets "$(cat infra/app-secrets.json)" \
+            --argjson otel 'null' \
+            '{ repository: $repository, image_tag: $tag, manifest: $manifest, app_secrets: $app_secrets, otel: $otel }' \
             > infra/app.auto.tfvars.json
+          rm -f infra/app-secrets.json
       - name: Initialize
         run: tofu -chdir=infra init -input=false -lockfile=readonly -backend-config=backend.backend.json
       - name: Plan
