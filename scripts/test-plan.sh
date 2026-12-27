@@ -57,20 +57,20 @@ echo "All deployment plan tests passed."
 
 # Derive module addresses from all of its source files, independently of
 # the review allowlist. A new managed resource needs explicit review.
-release=$(awk -F'"' '/^resource "/ {print $2 "." $4}' infra/modules/railway-service/*.tf |
+release=$(awk -F'"' '/^resource "/ {print $2 "." $4}' infra/release/rollout/*.tf |
   jq -Rsc '
-    {resource_changes: (["railway_project.this"] +
+    {resource_changes: (
       (split("\n") | map(select(length > 0) | "module.service[\"portfolio\"]." + .))
       | map({address:.,mode:"managed",change:{actions:["no-op"]}}))}')
 jq -e -f scripts/review-release.jq <<<"$release" >/dev/null
 jq '(.resource_changes[] | select(.address | test("graphql_mutation[.](settings|image)$")) | .change.actions) = ["update"]' <<<"$release" |
   jq -e -f scripts/review-release.jq >/dev/null
 for edit in 'del(.resource_changes[0])' '.resource_changes += [.resource_changes[0]]' \
-  '.resource_changes[1].change.actions=["create"]' '.resource_changes[0].change.actions=["update"]' \
+  '.resource_changes[1].change.actions=["create"]' '.resource_changes += [{mode:"managed",address:"railway_project.this",change:{actions:["update"]}}]' \
   'del(.resource_changes[] | select(.address | endswith(".regions")))' \
   '(.resource_changes[] | select(.address | endswith(".regions")) | .change.actions) = ["update"]' \
-  '(.resource_changes[] | select(.address | endswith("railway_custom_domain.this")) | .change.actions) = ["update"]' \
-  '.resource_changes[6].change.actions=["delete"]'; do
+  '.resource_changes += [{mode:"managed",address:"railway_custom_domain.this",change:{actions:["update"]}}]' \
+  '.resource_changes[2].change.actions=["delete"]'; do
   if jq "$edit" <<<"$release" | jq -e -f scripts/review-release.jq >/dev/null; then
     echo "Unsafe release passed: $edit" >&2
     exit 1
