@@ -169,6 +169,8 @@ jobs:
           set -euo pipefail
           site="https://$(jq -er .services.portfolio.hostname hosting.json)"
           verify() {
+            route='/projects/?check=redirect'
+            test "$(curl -fsS --max-time 15 -o /dev/null -w '%{http_code} %{redirect_url}' "https://chrisvouga.dev$route")" = "301 $site$route" &&
             curl -fsS --max-time 15 -D headers -o homepage "$site/" &&
             grep -qi '^content-security-policy:' headers &&
             grep -qi '^strict-transport-security:' headers &&
