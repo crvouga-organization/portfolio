@@ -44,8 +44,7 @@ jobs:
           set -euo pipefail
           TF_VAR_operator_key="$(openssl rand -hex 48)"
           TF_VAR_state_passphrase="$(openssl rand -hex 48)"
-          TF_VAR_previous_state_passphrase="$(openssl rand -hex 48)"
-          export TF_VAR_operator_key TF_VAR_state_passphrase TF_VAR_previous_state_passphrase
+          export TF_VAR_operator_key TF_VAR_state_passphrase
           tofu -chdir=infra/recovery fmt -check
           tofu -chdir=infra/recovery init -backend=false -input=false -lockfile=readonly
           tofu -chdir=infra/recovery validate
