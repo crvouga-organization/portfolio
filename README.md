@@ -24,6 +24,8 @@ To change a fact, edit `src/knowledge/`. To change what is shown, edit `src/cont
 - **Hosting**: nginx in a Docker image ([`Dockerfile`](Dockerfile), [`nginx.conf`](nginx.conf)), deployed from this repo via [`hosting.json`](hosting.json), its own OpenTofu root (`infra/`) and its own deploy workflow (`.github/workflows/deploy.yml`). Links to the old site's pages redirect: `/projects/<slug>/` to `/projects/`, everything else (`/a/…`, `/roles/`, …) to `/`.
 - **Headers**: [`nginx/security-headers.conf`](nginx/security-headers.conf) plus a Content-Security-Policy that [`scripts/csp.ts`](scripts/csp.ts) generates from the built HTML (hashes of the inline styles; no `'unsafe-inline'`).
 
+The [apex redirect](infra/apex/README.md) has its own operator-managed state. Deployment checks that HTTPS preserves the path and query string when redirecting to the website.
+
 ## Commands
 
 Use Bun 1.4.4 and Node.js 22 or newer. Run `bun install --frozen-lockfile` and `bunx playwright install --only-shell chromium` before `bun run check`. Docker is required for the separate image test.

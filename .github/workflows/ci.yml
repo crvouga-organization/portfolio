@@ -27,6 +27,18 @@ jobs:
           bun-version: 1.4.4
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: 1.13.0
+          tofu_wrapper: false
+      - name: Validate the isolated apex root without cloud credentials
+        run: |
+          TF_VAR_apex_passphrase="$(openssl rand -hex 32)"
+          export TF_VAR_apex_passphrase
+          tofu -chdir=infra/apex fmt -check
+          tofu -chdir=infra/apex init -backend=false -input=false -lockfile=readonly
+          tofu -chdir=infra/apex validate
+          bash infra/apex/test-review.sh
       - name: Install Chromium for tests
         run: bunx playwright install --with-deps chromium
       - name: Format check
