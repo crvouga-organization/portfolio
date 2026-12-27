@@ -39,6 +39,23 @@ jobs:
           tofu -chdir=infra/apex init -backend=false -input=false -lockfile=readonly
           tofu -chdir=infra/apex validate
           bash infra/apex/test-review.sh
+      - name: Check encrypted state recovery and saved plan review
+        run: |
+          set -euo pipefail
+          TF_VAR_operator_key="$(openssl rand -hex 48)"
+          TF_VAR_state_passphrase="$(openssl rand -hex 48)"
+          TF_VAR_previous_state_passphrase="$(openssl rand -hex 48)"
+          export TF_VAR_operator_key TF_VAR_state_passphrase TF_VAR_previous_state_passphrase
+          tofu -chdir=infra/recovery fmt -check
+          tofu -chdir=infra/recovery init -backend=false -input=false -lockfile=readonly
+          tofu -chdir=infra/recovery validate
+          tofu -chdir=infra fmt -check
+          tofu -chdir=infra init -backend=false -input=false -lockfile=readonly
+          tofu -chdir=infra validate
+          tofu -chdir=infra test
+          bash infra/recovery/test-review.sh
+          bash infra/recovery/test.sh
+          bash scripts/test-plan.sh
       - name: Install Chromium for tests
         run: bunx playwright install --with-deps chromium
       - name: Format check

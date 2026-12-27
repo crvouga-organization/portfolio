@@ -94,7 +94,8 @@ jobs:
       TF_VAR_railway_token: ${{ secrets.RAILWAY_TOKEN }}
       TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      TF_VAR_state_passphrase: ${{ secrets.STATE_PASSPHRASE }}
+      TF_VAR_state_passphrase: ${{ secrets.PROJECT_STATE_PASSPHRASE }}
+      TF_VAR_previous_state_passphrase: ${{ secrets.STATE_PASSPHRASE }}
       TF_VAR_repository: ${{ github.repository }}
       TF_VAR_project_name: ${{ github.event.repository.name }}
       TF_VAR_image_owner: ${{ secrets.DOCKER_USERNAME }}
@@ -134,11 +135,13 @@ jobs:
         run: tofu -chdir=infra init -input=false -lockfile=readonly -backend-config=backend.backend.json
       - name: Plan
         run: tofu -chdir=infra plan -input=false -lock-timeout=15m -parallelism=1 -out=app.tfplan
-      - name: Reject deletions and replacements
+      - name: Review the encrypted deployment plan
         run: |
-          tofu -chdir=infra show -json app.tfplan | jq -e '
-            all(.resource_changes[]?; .change.actions | index("delete") == null)
-          ' >/dev/null
+          set -euo pipefail
+          tofu -chdir=infra show -json app.tfplan |
+            jq -e -f scripts/review-release.jq >/dev/null
+          tofu -chdir=infra show -json app.tfplan |
+            jq -e -f scripts/review-plan.jq >/dev/null
       - name: Apply
         run: tofu -chdir=infra apply -input=false -lock-timeout=15m -parallelism=1 app.tfplan
       - name: Check public endpoints
