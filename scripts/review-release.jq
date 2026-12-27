@@ -5,8 +5,6 @@ def expected: [
   (service + "railway_service.this"),
   (service + "railway_variable_collection.this"),
   (service + "railway_custom_domain.this"),
-  (service + "cloudflare_dns_record.traffic"),
-  (service + "cloudflare_dns_record.verification"),
   (service + "graphql_mutation.regions"),
   (service + "graphql_mutation.image"),
   (service + "graphql_mutation.settings")
