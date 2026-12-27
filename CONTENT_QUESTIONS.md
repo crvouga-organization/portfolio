@@ -69,10 +69,6 @@ Status key: **open**, **derived** (answered from repository evidence; confirm), 
 36. **updated 2026-12-14** — The emulates Junction sandbox check is manual after the sandbox returned HTTP 402. Stripe now declares the weekly `warm` parity tier.
 37. **open** — Archive dead public repositories so the profile is a curated set.
 
-## Other repositories
-
-39. **open** — Any repository whose `AGENTS.md` / `CLAUDE.md` links `https://www.chrisvouga.dev/llms.txt` for the shared-infrastructure guide should link `https://www.chrisvouga.dev/llms-infra.txt` instead. The old URL now serves candidate information, with a pointer to the infra guide, so agents still find it in one hop.
-
 ## LinkedIn
 
 38. **open** — Mirror `CONSISTENCY_CHECKLIST.md` verbatim: headline, About, Experience titles and month dates, Featured = the case studies, Open-to-work settings.
