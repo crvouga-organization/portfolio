@@ -69,8 +69,8 @@ for edit in 'del(.resource_changes[0])' '.resource_changes += [.resource_changes
   '.resource_changes[1].change.actions=["create"]' '.resource_changes[0].change.actions=["update"]' \
   'del(.resource_changes[] | select(.address | endswith(".regions")))' \
   '(.resource_changes[] | select(.address | endswith(".regions")) | .change.actions) = ["update"]' \
-  '(.resource_changes[] | select(.address | endswith(".traffic")) | .change.actions) = ["update"]' \
-  '.resource_changes[7].change.actions=["delete"]'; do
+  '(.resource_changes[] | select(.address | endswith("railway_custom_domain.this")) | .change.actions) = ["update"]' \
+  '.resource_changes[6].change.actions=["delete"]'; do
   if jq "$edit" <<<"$release" | jq -e -f scripts/review-release.jq >/dev/null; then
     echo "Unsafe release passed: $edit" >&2
     exit 1

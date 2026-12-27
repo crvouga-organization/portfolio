@@ -52,6 +52,14 @@ jobs:
           tofu -chdir=infra init -backend=false -input=false -lockfile=readonly
           tofu -chdir=infra validate
           tofu -chdir=infra test
+          TF_VAR_routing_key="$(openssl rand -hex 48)"
+          export TF_VAR_routing_key
+          for root in infra/routing infra/modules/railway-service; do
+            tofu -chdir="$root" fmt -check
+            tofu -chdir="$root" init -backend=false -input=false -lockfile=readonly
+            tofu -chdir="$root" validate
+          done
+          tofu -chdir=infra/modules/railway-service test
           bash infra/recovery/test-review.sh
           bash infra/recovery/test-backend.sh
           bash infra/recovery/test.sh
