@@ -55,22 +55,25 @@ check reject 'del(.resource_changes)'
 check reject 'del(.resource_changes[0].change.actions)'
 echo "All deployment plan tests passed."
 
-# Every receipt from a live release must include all eight existing resources.
-release=$(jq -nc '
-  {resource_changes: (["railway_project.this"] + ([
-      "railway_service.this","railway_variable_collection.this","railway_custom_domain.this",
-      "cloudflare_dns_record.traffic","cloudflare_dns_record.verification",
-      "graphql_mutation.image","graphql_mutation.settings"
-    ] | map("module.service[\"portfolio\"]." + .))
-    | map({address:.,mode:"managed",change:{actions:["no-op"]}}))}')
+# Derive module addresses from all of its source files, independently of
+# the review allowlist. A new managed resource needs explicit review.
+release=$(awk -F'"' '/^resource "/ {print $2 "." $4}' infra/modules/railway-service/*.tf |
+  jq -Rsc '
+    {resource_changes: (["railway_project.this"] +
+      (split("\n") | map(select(length > 0) | "module.service[\"portfolio\"]." + .))
+      | map({address:.,mode:"managed",change:{actions:["no-op"]}}))}')
 jq -e -f scripts/review-release.jq <<<"$release" >/dev/null
-jq '(.resource_changes[6,7].change.actions) = ["update"]' <<<"$release" |
+jq '(.resource_changes[] | select(.address | test("graphql_mutation[.](settings|image)$")) | .change.actions) = ["update"]' <<<"$release" |
   jq -e -f scripts/review-release.jq >/dev/null
 for edit in 'del(.resource_changes[0])' '.resource_changes += [.resource_changes[0]]' \
-  '.resource_changes[1].change.actions=["create"]' '.resource_changes[3].change.actions=["update"]' \
+  '.resource_changes[1].change.actions=["create"]' '.resource_changes[0].change.actions=["update"]' \
+  'del(.resource_changes[] | select(.address | endswith(".regions")))' \
+  '(.resource_changes[] | select(.address | endswith(".regions")) | .change.actions) = ["update"]' \
+  '(.resource_changes[] | select(.address | endswith(".traffic")) | .change.actions) = ["update"]' \
   '.resource_changes[7].change.actions=["delete"]'; do
   if jq "$edit" <<<"$release" | jq -e -f scripts/review-release.jq >/dev/null; then
     echo "Unsafe release passed: $edit" >&2
     exit 1
   fi
 done
+echo "Release resource and rollout tests passed."
