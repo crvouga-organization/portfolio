@@ -54,6 +54,7 @@ jobs:
           tofu -chdir=infra validate
           tofu -chdir=infra test
           bash infra/recovery/test-review.sh
+          bash infra/recovery/test-backend.sh
           bash infra/recovery/test.sh
           bash scripts/test-plan.sh
       - name: Install Chromium for tests

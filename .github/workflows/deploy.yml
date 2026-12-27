@@ -102,8 +102,8 @@ jobs:
       TF_VAR_image_prefix: ${{ github.event.repository.name }}
       TF_VAR_primary_zone: ${{ vars.PRIMARY_ZONE }}
       TF_VAR_zones: ${{ vars.ZONE_IDS }}
-      AWS_ACCESS_KEY_ID: ${{ secrets.STATE_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.STATE_SECRET_ACCESS_KEY }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.PROJECT_STATE_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.PROJECT_STATE_SECRET_ACCESS_KEY }}
       AWS_EC2_METADATA_DISABLED: 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
